@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tally</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tally">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22tally%20app%20icon%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22f0%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2223%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path%3D%22url%28%23f0%29%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%233c3772%22/%3E%3Cg%20transform%3D%22translate%2850%2046%29%20scale%281.25%29%20translate%28-50%20-54%29%22%3E%3Cg%20transform%3D%22rotate%28-15%2050%2056%29%22%3E%3Cg%20transform%3D%22translate%2819%2045%29%20scale%28.5%29%22%3E%3Cpath%20d%3D%22M63.71%20-8%20C%2066.6%20-48%2C%2074%20-64%2C%2096%20-80%20L%20160%20-116%22%20fill%3D%22none%22%20stroke%3D%22%239a9178%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M45%2028H55L68%2041V82q0%206%20-6%206H38q-6%200%20-6%20-6V41ZM46.36%2041A4.5%204.5%200%201%200%2055.36%2041A4.5%204.5%200%201%200%2046.36%2041Z%22%20fill%3D%22%23fdfbf5%22/%3E%3Cg%20transform%3D%22translate%2819%2045%29%20scale%28.5%29%22%3E%3Cpath%20d%3D%22M63.71%20-8%20L%2062%2016%20C%2061%2030%2C%2058%2052%2C%2061%2066%20C%2063%2074%2C%2072%2074%2C%2080%2064%22%20fill%3D%22none%22%20stroke%3D%22%239a9178%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M50%2033%20L%2075%2031%22%20fill%3D%22none%22%20stroke%3D%22%239a9178%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:search" content="Tally, a one-job shopping calculator: type the shelf price on a paper shelf tag and it shows what you will really pay after sales tax. Sale discounts, tips and quantity hide behind one link, the tax rate is set once, and a printed receipt keeps a running total for a store trip. Similar to a tax calculator or tip calculator app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* design pass method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
+:root{color-scheme:light dark;--str:light-dark(#9a9178,#cfc8b5);
+  --bg:light-dark(#fafafa,#141415);--card:light-dark(#fff,#19191b);--raised:light-dark(#f4f4f5,#232325);
+  --ink:light-dark(#171717,#ededed);--sec:light-dark(#525252,#a1a1a6);--mute:light-dark(#737373,#85858b);
+  --line:light-dark(rgba(23,23,23,.08),rgba(237,237,237,.1));--focus:light-dark(#3c3772,#a9a2ff);--link:light-dark(#3c3772,#b8b2ff);
+  --acc:#3c3772;--paper:#fdfbf5;--pink:#2a2a2e;--pmute:#6f6b62;
+  --ease:cubic-bezier(.2,.7,.2,1);--mono:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.app{height:100%;max-width:480px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column}
+.mid{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 6px 4px}
+h1{margin:0 0 8px;font-size:15px;font-weight:500;color:var(--sec)}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* the shelf tag: the whole job */
+.tagw{flex:none;position:relative;padding-top:56px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.14)) drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+.tagw svg{position:absolute;left:0;top:0;width:240px;height:100px;overflow:visible;z-index:2}
+.tagw svg path{fill:none;stroke:var(--str);stroke-width:2;stroke-linecap:round}
+/* the tag's string writes the name: drawn once on open, one continuous line out of the hole */
+.tagw svg .w{stroke-dasharray:1;animation:write 1.4s .15s cubic-bezier(.45,0,.25,1) both}
+.tagw svg .x{stroke-dasharray:1;animation:write .2s 1.5s ease-out both}
+@keyframes write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tag{position:relative;background:var(--paper);color:var(--pink);padding:16px 20px 16px 64px;
+  clip-path:polygon(32px 0,100% 0,100% 100%,32px 100%,0 calc(100% - 32px),0 32px);border-radius:0 12px 12px 0}
+.tag::before{content:"";position:absolute;left:32px;top:24px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 3px rgba(0,0,0,.35)}
+.lab{font-size:14px;color:var(--pmute)}
+.shelf{display:flex;align-items:baseline;gap:4px;padding:0 0 8px;border-bottom:1px dashed #d8d3c4;font-variant-numeric:tabular-nums}
+.slab{margin-left:auto;align-self:center;font:13px Figtree,sans-serif;color:var(--pmute)}
+.shelf span{font-size:18px;color:var(--pmute)}
+#price{display:inline-block;font:500 24px/1.2 Figtree,sans-serif;color:var(--pink)}
+#price.empty{color:#c4bead}
+.caret{width:2px;height:22px;background:var(--acc);align-self:center;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tag{cursor:default}
+#real{margin-top:8px;transition:color .2s var(--ease);font-size:clamp(44px,13vw,56px);font-weight:600;line-height:1;color:var(--acc);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#real.empty{color:#d6d0bf}
+.why{margin-top:8px;min-height:28px;font-size:15px;color:var(--pmute);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.why .plus{background:none;color:var(--acc);padding-left:4px;padding-right:4px}
+.why .hint{color:var(--pmute)}
+.why button{border:0;background:#efebdf;color:var(--pink);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:14px}
+.why button:hover{background:#e6e1d2}
+.why .x{display:inline-flex;align-items:center;gap:4px}
+.more{display:block;margin:20px auto 0;border:0;background:none;color:var(--link);font-weight:500;min-height:44px;padding:0 12px;cursor:pointer}
+.more:hover{text-decoration:underline}
+
+/* bottom bar in the thumb zone */
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:3}
+.bar .in{max-width:480px;margin:0 auto;display:grid;gap:8px}
+.add{flex:none;display:block;width:100%;margin:8px 0 4px;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:500;font-size:17px;cursor:pointer;transition:background-color .3s var(--ease),color .3s var(--ease),transform .12s var(--ease)}
+.add:disabled{background:var(--raised);color:var(--mute);cursor:default;transform:none}
+.add:not(:disabled):hover{background:#332e63}
+.add:not(:disabled):active{transform:scale(.98)}
+.pad{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 0 calc(12px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none}
+.pad button{position:relative;height:60px;border:0;background:none;font:500 28px/1 Figtree,sans-serif;color:var(--ink);cursor:pointer;display:grid;place-items:center;touch-action:manipulation;font-variant-numeric:tabular-nums}
+.pad button::before{content:"";position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--ink);opacity:0;transform:scale(.6);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.pad button.hit::before{opacity:.1;transform:scale(1);transition-duration:.05s}
+.pad button span,.pad button svg{position:relative;transition:transform .12s var(--ease)}
+.pad button.hit span,.pad button.hit svg{transform:scale(.88)}
+.pad svg.i{width:26px;height:26px;stroke-width:2}
+#price{transform-origin:left 70%}
+#price.pop{animation:pop .22s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.92);opacity:.5}}
+.shelf.no{animation:no .3s}
+@keyframes no{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.trip{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:0 16px;cursor:pointer}
+.trip b{font-weight:500;font-variant-numeric:tabular-nums}
+.trip span{color:var(--sec)}
+
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:6;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:480px;max-height:88%;overflow:auto;background:var(--card);border-radius:16px 16px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(24px);transition:transform .2s var(--ease)}
+.scrim.on .sheet{transform:none}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sh h2{margin:0;font-size:18px;font-weight:500}
+.ib{width:44px;height:44px;border-radius:10px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--sec)}
+.ib:hover{background:var(--raised);color:var(--ink)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.row{display:grid;gap:8px}.row+.row{margin-top:24px}
+.row>label,.row>.rl{font-weight:500;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;min-width:56px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raised);cursor:pointer;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input.f{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--raised);padding:0 12px;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+.pct{position:relative}.pct::after{content:"%";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.pct input{padding-right:28px}
+.qty{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}
+.qty input{text-align:center}
+.qty .ib{background:var(--raised);border:1px solid var(--line)}
+.note{font-size:13px;line-height:20px;color:var(--mute);margin:0}
+.done{margin-top:24px;width:100%;min-height:48px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:500;cursor:pointer}
+
+/* receipt */
+.roll{flex:none;position:relative;z-index:2;height:24px;margin:0 -6px;border-radius:12px;
+  background:repeating-linear-gradient(180deg,transparent 0 5px,rgba(0,0,0,.035) 5px 6px),linear-gradient(#cfc8b5,#f6f2e6 30%,#fdfbf5 50%,#e7e1d0 78%,#b9b19c);
+  box-shadow:0 3px 6px rgba(0,0,0,.3),inset 6px 0 6px -4px rgba(0,0,0,.25),inset -6px 0 6px -4px rgba(0,0,0,.25)}
+.roll::after{content:"";position:absolute;left:12px;right:12px;bottom:-10px;height:12px;background:var(--paper);z-index:-1;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.roll.out::after{opacity:0}
+.roll.spin{animation:spin .75s cubic-bezier(.65,0,.35,1)}
+.roll.spinback{animation:spin .6s cubic-bezier(.65,0,.35,1) reverse}
+@keyframes spin{from{background-position:0 0,0 0}to{background-position:0 60px,0 0}}
+.rollhint{margin:20px 0 0;text-align:center;color:var(--mute);font-size:14px;transition:opacity .2s var(--ease)}
+.rollhint.off{opacity:0}
+.feed{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin:-12px -8px 0;padding:0 14px 16px}
+.rcw.unroll{animation:unroll .75s cubic-bezier(.65,0,.35,1)}
+.rcw.rollup{animation:rollup .6s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes unroll{from{transform:translateY(calc(-100% + 22px))}}
+@keyframes rollup{to{transform:translateY(calc(-100% + 22px))}}
+.rcw{min-height:0;margin:0;max-height:100%;display:flex;flex-direction:column;filter:drop-shadow(0 8px 16px rgba(0,0,0,.12)) drop-shadow(0 1px 2px rgba(0,0,0,.1))}
+.rc{min-height:0;display:flex;flex-direction:column;background:var(--paper);color:var(--pink);padding:20px 16px 24px;font:14px/20px var(--mono);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.rh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.rh span+span{flex:1;text-align:right;color:var(--pmute);font-size:12px}
+.trash{position:relative;flex:none;width:36px;height:36px;margin:-6px -8px -6px 0;border:0;border-radius:8px;background:none;color:#b3261e;display:grid;place-items:center;cursor:pointer;transition:background-color .15s var(--ease),transform .4s cubic-bezier(.3,1.8,.5,1)}
+.trash:hover{background:#f6e2df}.trash:active{transform:scale(.88);transition-duration:.15s,.08s}
+.trash::before{content:"";position:absolute;inset:-4px}
+.trash svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rc ul{flex:1 1 auto;min-height:48px;overflow:auto;scrollbar-width:none;list-style:none;margin:0;padding:4px 0;-webkit-mask:linear-gradient(transparent,#000 8px,#000 calc(100% - 12px),transparent);mask:linear-gradient(transparent,#000 8px,#000 calc(100% - 12px),transparent);border-top:1px dashed #cfc9b8;border-bottom:1px dashed #cfc9b8}
+.rc li{position:relative}
+.rc li::after{content:"";position:absolute;left:20px;right:0;top:16px;height:2px;border-radius:1px;background:var(--pink);transform:scaleX(0);transform-origin:left;pointer-events:none;transition:transform .32s cubic-bezier(.6,0,.3,1)}
+.rc li.cross::after{transform:scaleX(1)}
+.rc li.cross .it{color:var(--pmute);transition:color .3s var(--ease)}
+.rc li.cross .it .l b{opacity:1}
+.rc li.fade{opacity:0;transition:height .3s var(--ease),opacity .2s var(--ease)}
+.rc li.new{animation:rowin .35s var(--ease)}
+.rc li.wait .n,.rc li.wait .l>*,.rc li.wait small{opacity:0}
+.rc li.land .l .dots{animation:dotsin .3s .04s var(--ease) both}
+.rc li.land .l>span:first-child{animation:fromr .3s .1s var(--ease) both}
+.rc li.land small{animation:fromr .3s .14s var(--ease) both}
+.rc li.land .n{animation:fromr .3s .18s var(--ease) both}
+@keyframes fin{from{opacity:0}}
+@keyframes fromr{from{opacity:0;transform:translateX(16px)}}
+@keyframes dotsin{from{opacity:0;transform:translate(16px,-4px)}}
+.fly{position:fixed;z-index:9;pointer-events:none;font-family:Figtree,sans-serif;font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--acc);transform-origin:0 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+@keyframes rowin{from{opacity:0;transform:translateY(-8px)}}
+.it{display:grid;grid-template-columns:16px minmax(0,1fr);gap:0 8px;align-items:baseline;width:100%;border:0;background:none;padding:6px 4px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:6px;transition:background-color .15s var(--ease)}
+.it:hover,.rc li.open .it{background:#f1ede1}
+.it .n{color:var(--pmute);font-size:12px}
+.it .l b{font-weight:500}
+.it small{grid-column:2;color:var(--pmute);font-size:12px;line-height:16px}
+.it .l b{transition:opacity .15s var(--ease)}
+.rc li.open .it .l b{opacity:0}
+.rm{position:absolute;right:0;top:2px;height:32px;padding:0 14px;border:0;border-radius:6px;background:#b3261e;color:#fff;font:500 13px var(--mono);cursor:pointer;opacity:0;transform:scale(.9);pointer-events:none;transition:opacity .15s var(--ease),transform .15s var(--ease)}
+.rc li.open .rm{opacity:1;transform:none;pointer-events:auto}
+.rm::before{content:"";position:absolute;inset:-8px -6px}
+.rc li{overflow:visible}
+.rc li.fade{overflow:hidden}
+.l,.sum div{display:flex;align-items:baseline;gap:8px}
+.dots{flex:1;border-bottom:1px dotted currentColor;opacity:.35;transform:translateY(-4px)}
+.sum .neg{color:#16794a}
+.sum{flex:none;margin-top:8px;display:grid;gap:2px}
+.big{font-size:18px;line-height:26px;font-weight:500;margin-top:2px}
+.big b{color:var(--acc);font-weight:500}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.clear{flex:none;display:block;margin:4px auto 0;min-height:36px!important;border:0;background:none;color:var(--pmute);font:13px var(--mono);min-height:44px;padding:0 12px;cursor:pointer}
+.clear:hover{color:var(--pink);text-decoration:underline}
+
+.app{position:relative}
+#toast{position:absolute;right:16px;top:4px;z-index:4;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:0;border-radius:16px;background:var(--raised);color:var(--ink);font:500 14px Figtree,sans-serif;cursor:pointer;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+#toast::before{content:"";position:absolute;inset:-8px}
+#toast.on{opacity:1;transform:none;pointer-events:auto}
+#toast svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#toast small{color:var(--mute);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:opacity .8s cubic-bezier(.4,0,.2,1)}
+#splash .sl{width:clamp(150px,46vw,232px);aspect-ratio:1;transition:transform .8s cubic-bezier(.4,0,.2,1);will-change:transform}
+#splash svg{display:block;width:100%;height:100%;animation:splashin .6s cubic-bezier(.2,.7,.3,1) both}
+@keyframes splashin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+#splash.out{opacity:0;pointer-events:none}
+#splash.out .sl{transform:scale(1.08)}
+.app{transition:opacity .8s cubic-bezier(.4,0,.2,1)}
+body.splash .app{opacity:0}
+body.splash .tagw svg path{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="splash">
+<div id="splash" aria-hidden="true"><div class="sl"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-hidden="true"><defs><clipPath id="splashclip"><rect width="100" height="100" rx="23"/></clipPath></defs><g clip-path="url(#splashclip)"><rect width="100" height="100" fill="#3c3772"/><g transform="translate(50 46) scale(1.25) translate(-50 -54)"><g transform="rotate(-15 50 56)"><g transform="translate(19 45) scale(.5)"><path d="M63.71 -8 C 66.6 -48, 74 -64, 96 -80 L 160 -116" fill="none" stroke="#9a9178" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path fill-rule="evenodd" d="M45 28H55L68 41V82q0 6 -6 6H38q-6 0 -6 -6V41ZM46.36 41A4.5 4.5 0 1 0 55.36 41A4.5 4.5 0 1 0 46.36 41Z" fill="#fdfbf5"/><g transform="translate(19 45) scale(.5)"><path d="M63.71 -8 L 62 16 C 61 30, 58 52, 61 66 C 63 74, 72 74, 80 64" fill="none" stroke="#9a9178" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 33 L 75 31" fill="none" stroke="#9a9178" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g></svg></div></div>
+<div class="app">
+  <button id="toast" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <small id="tmsg"></small></button>
+  <section class="tagw" aria-label="Price">
+    <svg viewBox="0 0 240 100" role="img" aria-label="Tally"><path class="w" pathLength="1" d="M40 88 C 30 70, 36 52, 56 46 C 62 44, 68 30, 70 14 C 69 24, 67 38, 69 44 C 70 48, 76 48, 80 42 C 82 36, 86 32, 90 32 C 84 31, 79 38, 82 43 C 85 48, 91 42, 92 36 C 92 40, 92 45, 95 46 C 98 46, 100 42, 102 38 C 106 30, 110 18, 109 12 C 108 8, 104 10, 104 16 C 104 26, 104 40, 107 45 C 109 47, 113 44, 115 38 C 119 30, 123 18, 122 12 C 121 8, 117 10, 117 16 C 117 26, 117 40, 120 45 C 122 47, 126 44, 128 38 C 129 34, 130 32, 131 32 C 130 38, 130 45, 134 46 C 138 46, 141 40, 142 32 C 142 44, 142 56, 138 62 C 134 68, 127 66, 129 59 C 131 52, 145 47, 160 44"/><path class="x" pathLength="1" d="M63 24 L 76 23"/></svg>
+    <div class="tag">
+      <div class="shelf" id="shelf" role="textbox" aria-label="Tag price"><span>$</span><b id="price" class="empty">0</b><i class="caret"></i><em class="slab">Tag price</em></div>
+      <div id="real" class="empty" aria-live="polite">$0.00</div>
+      <div class="why" id="why"></div>
+    </div>
+  </section>
+
+  <section class="mid" aria-label="This trip">
+    <div class="roll" id="roll" aria-hidden="true"></div>
+    <p class="rollhint" id="rollhint">Add an item and your receipt prints here</p>
+    <div class="feed">
+    <div class="rcw" id="rcw" hidden>
+      <div class="rc">
+        <div class="rh"><span>This trip</span><span>Tap an item to remove it</span><button class="trash" id="clr" aria-label="Clear the whole trip"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div>
+        <ul id="list"></ul>
+        <div class="sum">
+          <div><span>Tag prices</span><i class="dots"></i><span class="num" id="cshelf"></span></div>
+          <div id="rsale" hidden><span>Sales</span><i class="dots"></i><span class="num neg" id="csale"></span></div>
+          <div><span>Tax</span><i class="dots"></i><span class="num" id="ctax"></span></div>
+          <div id="rtip" hidden><span>Tip</span><i class="dots"></i><span class="num" id="ctip"></span></div>
+          <div class="big"><span>Total</span><i class="dots"></i><b class="num" id="ctot"></b></div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <button class="add" id="add" disabled>Add to trip</button>
+
+<div class="pad" id="pad" aria-label="Number pad">
+    <button><span>1</span></button><button><span>2</span></button><button><span>3</span></button>
+    <button><span>4</span></button><button><span>5</span></button><button><span>6</span></button>
+    <button><span>7</span></button><button><span>8</span></button><button><span>9</span></button>
+    <button data-k="." aria-label="Decimal point"><span>.</span></button><button><span>0</span></button>
+    <button data-k="del" aria-label="Delete, hold to clear"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  </div>
+</div>
+
+<div class="scrim" id="sExtra" aria-hidden="true"><div class="sheet" role="dialog" aria-label="Sale, tip and quantity">
+  <div class="sh"><h2>Sale, tip, quantity</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="row"><span class="rl" id="offL">Sale</span><div class="chips" id="offs" role="group" aria-labelledby="offL"></div></div>
+  <div class="row"><span class="rl" id="tipL">Tip, for restaurants and delivery</span><div class="chips" id="tips" role="group" aria-labelledby="tipL"></div></div>
+  <div class="row"><label for="qtyN">How many</label>
+    <div class="qty"><button class="ib" id="qm" aria-label="One less"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><input class="f" id="qtyN" inputmode="numeric" value="1"><button class="ib" id="qp" aria-label="One more"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
+  <button class="done" data-close>Done</button>
+</div></div>
+
+<div class="scrim" id="sTax" aria-hidden="true"><div class="sheet" role="dialog" aria-label="Sales tax">
+  <div class="sh"><h2>Sales tax</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="row"><label for="st">Your state, or type your exact rate</label>
+    <div class="two"><select id="st"></select><div class="pct"><input class="f" id="rate" inputmode="decimal" aria-label="Tax rate in percent"></div></div>
+    <p class="note">State averages including local tax, about, for 2025. Your choice is saved, so you only set this once</p></div>
+  <button class="done" data-close>Done</button>
+</div></div>
+
+<script>
+{const sp=document.getElementById("splash");setTimeout(()=>{sp.classList.add("out");document.body.classList.remove("splash");setTimeout(()=>sp.remove(),900)},1500)}
+{
+const ST=[["AL",9.29],["AK",1.82],["AZ",8.38],["AR",9.45],["CA",8.85],["CO",7.81],["CT",6.35],["DE",0],["DC",6],["FL",7.0],["GA",7.38],["HI",4.5],["ID",6.03],["IL",8.86],["IN",7],["IA",6.94],["KS",8.65],["KY",6],["LA",9.56],["ME",5.5],["MD",6],["MA",6.25],["MI",6],["MN",8.04],["MS",7.06],["MO",8.39],["MT",0],["NE",6.97],["NV",8.24],["NH",0],["NJ",6.6],["NM",7.63],["NY",8.53],["NC",7],["ND",6.96],["OH",7.24],["OK",8.99],["OR",0],["PA",6.34],["RI",7],["SC",7.5],["SD",6.11],["TN",9.56],["TX",8.2],["UT",7.25],["VT",6.36],["VA",5.77],["WA",9.38],["WV",6.57],["WI",5.7],["WY",5.44]];
+const OFFS=[0,10,20,25,30,40,50],TIPS=[0,15,18,20,25];
+const $=id=>document.getElementById(id);
+const KEY="realprice.v1";
+let S={st:"FL",rate:7,off:0,tip:0,qty:1,cart:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+function parts(it){
+  if(it.tax!=null)return{disc:it.disc||0,tax:it.tax,tip:it.tip||0};
+  const g=re=>{const x=(it.n||"").match(re);return x?parseFloat(x[1]):0},base=it.p*it.q,disc=base*g(/(\d+)% off/)/100,sub=base-disc;
+  return{disc,tax:sub*g(/tax ([\d.]+)%/)/100,tip:sub*g(/tip (\d+)%/)/100};
+}
+let uid=0;const tagIds=()=>S.cart.forEach(it=>{if(!it.id)it.id="i"+Date.now().toString(36)+(uid++)});tagIds();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const m=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,""));return isFinite(n)?n:0};
+const X=`<svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+
+$("st").innerHTML=ST.map(([s,r])=>`<option value="${s}">${s} · ${r}%</option>`).join("")+`<option value="X">Custom</option>`;
+$("st").value=S.st;$("rate").value=S.rate;$("qtyN").value=S.qty;
+const chips=(el,arr,k,fmt)=>{$(el).innerHTML=arr.map(v=>`<button aria-pressed="${S[k]===v}" data-v="${v}">${fmt(v)}</button>`).join("")};
+const taxLabel=()=>(S.st==="X"?"":S.st+" ")+num(S.rate)+"%";
+
+function calc(){
+  const p=num(V),q=Math.max(1,Math.round(num(S.qty))||1);
+  const base=p*q,disc=base*S.off/100,sub=base-disc,tax=sub*num(S.rate)/100,tip=sub*S.tip/100;
+  return{p,q,base,disc,sub,tax,tip,total:sub+tax+tip};
+}
+function draw(){
+  const c=calc();
+  $("real").textContent=m(c.total);$("real").classList.toggle("empty",!c.p);
+  // one quiet line explaining the number; every extra in use can be removed with one tap
+  const bits=[`<span>${m(c.tax)} tax</span><button id="taxB" aria-label="Change sales tax, now ${taxLabel()}">${taxLabel()}</button>`];
+  if(c.q>1)bits.push(`<button class="x" data-k="qty" aria-label="Remove quantity">${c.q} × ${m(c.p)} ${X}</button>`);
+  if(S.off)bits.push(`<button class="x" data-k="off" aria-label="Remove sale">${S.off}% off ${X}</button>`);
+  if(S.tip)bits.push(`<button class="x" data-k="tip" aria-label="Remove tip">${S.tip}% tip ${X}</button>`);
+  bits.push(`<button class="plus" id="moreB">+ Sale, tip, qty</button>`);
+  $("why").innerHTML=c.p?bits.join(""):`<span>With tax</span><button id="taxB" aria-label="Change sales tax, now ${taxLabel()}">${taxLabel()}</button>`;
+  $("price").textContent=V?Number(V.split(".")[0]).toLocaleString("en-US")+(V.includes(".")?"."+V.split(".")[1]:""):"0";$("price").classList.toggle("empty",!V);
+  $("add").disabled=!c.p;
+  chips("offs",OFFS,"off",v=>v?v+"%":"None");chips("tips",TIPS,"tip",v=>v?v+"%":"None");
+  drawCart();
+}
+function drawCart(){
+  const adding=newI>=0;
+  const n=S.cart.reduce((a,b)=>a+b.q,0),t=S.cart.reduce((a,b)=>a+b.t,0),sh=S.cart.reduce((a,b)=>a+b.p*b.q,0);
+  // the paper grows and shrinks smoothly, carrying the totals with it
+  const rc=document.querySelector(".rc"),was=!$("rcw").hidden&&shown,h0=was?rc.getBoundingClientRect().height:0;
+  rollTo(S.cart.length>0);
+  // remember where each row was, so the rows can glide to their new spots instead of jumping
+  tagIds();const before={};$("list").querySelectorAll("li[data-id]").forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
+  // newest on top, so the item you just added is always in view
+  $("list").innerHTML=S.cart.map((it,i)=>{const b=parts(it),line=[b.disc?`− ${m(b.disc)} sale`:"",`+ ${m(b.tax)} tax`,b.tip?`+ ${m(b.tip)} tip`:""].filter(Boolean).join("<br>");
+    return `<li data-id="${it.id}" class="${i===openI?"open":""}${i===newI?" new":""}"><button class="it" data-i="${i}" aria-expanded="${i===openI}"><span class="n">${i+1}</span><span class="l"><span>${it.q>1?it.q+" × ":""}${m(it.p)}</span><i class="dots"></i><b class="num">${m(it.t)}</b></span><small>${line}</small></button><button class="rm" data-rm="${i}" tabindex="${i===openI?0:-1}">Remove</button></li>`}).reverse().join("");
+  newI=-1;
+  // an item coming back from Undo opens its own gap, pushing the rows below down as it grows
+  const g=growId&&$("list").querySelector(`li[data-id="${growId}"]`);growId=null;
+  if(g&&!calm()){const h=g.getBoundingClientRect().height;g.style.overflow="hidden";
+    g.animate([{height:"0px"},{height:h+"px"}],{duration:380,easing:"cubic-bezier(.65,0,.35,1)"}).onfinish=()=>g.style.overflow="";
+    g.animate([{opacity:0},{opacity:1}],{duration:220,delay:200,fill:"backwards",easing:"ease-out"})}
+  else if(!calm())$("list").querySelectorAll("li[data-id]").forEach(li=>{const y=before[li.dataset.id];if(y==null)return;const d=y-li.getBoundingClientRect().top;
+    if(Math.abs(d)>1)li.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:380,easing:"cubic-bezier(.65,0,.35,1)"})});
+  // the totals count up to the new amount, starting as the new price lands on the receipt
+  const tot=S.cart.map(parts).reduce((a,b)=>({disc:a.disc+b.disc,tax:a.tax+b.tax,tip:a.tip+b.tip}),{disc:0,tax:0,tip:0});
+  $("rsale").hidden=!(tot.disc>.004);$("rtip").hidden=!(tot.tip>.004);
+  const run=()=>{tween($("cshelf"),sh);tween($("csale"),tot.disc,"−");tween($("ctax"),tot.tax);tween($("ctip"),tot.tip);tween($("ctot"),t)};
+  if(adding&&was)setTimeout(run,420);else run();
+  if(was&&shown&&!calm()){const h1=rc.getBoundingClientRect().height;
+    if(Math.abs(h1-h0)>1)rc.animate([{height:h0+"px"},{height:h1+"px"}],{duration:380,easing:"cubic-bezier(.65,0,.35,1)"})}
+}
+let undoFn=null,tt,openI=-1,newI=-1,busy=false,shown=null,growId=null;
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rollTo(on){
+  const w=$("rcw"),roll=$("roll"),h=$("rollhint");
+  if(shown===on)return;const first=shown===null;shown=on;
+  const anim=(el,c)=>{el.classList.remove("unroll","rollup","spin","spinback");void el.offsetWidth;el.classList.add(c)};
+  if(on){w.hidden=false;roll.classList.add("out");h.classList.add("off");h.hidden=true;
+    if(!first&&!calm()){anim(w,"unroll");anim(roll,"spin");buzz(12)}}
+  else if(first||calm()){w.hidden=true;roll.classList.remove("out");h.hidden=false;h.classList.remove("off")}
+  else{anim(w,"rollup");anim(roll,"spinback");
+    setTimeout(()=>{if(shown)return;w.hidden=true;w.classList.remove("rollup");roll.classList.remove("out");h.hidden=false;void h.offsetWidth;h.classList.remove("off")},600)}
+}
+// totals count to their new value instead of jumping
+function tween(el,to,pre=""){const fmt=v=>pre+m(v),from=num(el.textContent);if(!el.textContent||from===to||matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=fmt(to);return}
+  const t0=performance.now(),d=700;cancelAnimationFrame(el._r);
+  const f=now=>{const k=Math.min(1,(now-t0)/d),e=1-(1-k)**3;el.textContent=fmt(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(f)};el._r=requestAnimationFrame(f)}
+function toast(msg,fn){$("tmsg").textContent=msg;undoFn=fn;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>{$("toast").classList.remove("on");undoFn=null},5000)}
+$("toast").onclick=()=>{undoFn&&undoFn();undoFn=null;clearTimeout(tt);$("toast").classList.remove("on")};
+
+let opener=null;
+function open(s){opener=document.activeElement;s.classList.add("on");s.setAttribute("aria-hidden","false");setTimeout(()=>s.querySelector("[data-close]").focus(),50)}
+function close(s){s.classList.remove("on");s.setAttribute("aria-hidden","true");opener&&opener.focus&&opener.focus()}
+document.querySelectorAll(".scrim").forEach(s=>s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-close]"))close(s)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".scrim.on").forEach(close)});
+
+// own number pad: no phone keyboard covering the screen, no Enter key wiping the price
+let V="";
+function no(){const e=$("shelf");e.classList.remove("no");void e.offsetWidth;e.classList.add("no");buzz(30)}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function key(k){
+  const was=V;
+  if(k==="del"){if(!V)return no();V=V.slice(0,-1)}
+  else if(k==="."){if(V.includes("."))return no();V=(V||"0")+"."}
+  else{if(/\.\d\d$/.test(V)||V.replace(".","").length>=8)return no();if(V==="0")V="";V+=k}
+  buzz(8);draw();
+  const ig=v=>(v.split(".")[0]||"").length;
+  if(ig(V)>ig(was)&&(ig(V)===4||ig(V)===7)){const e=$("price");e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}
+}
+let hold;
+$("pad").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();
+  const k=b.dataset.k||b.textContent.trim();b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),120);key(k);
+  if(k==="del"){clearTimeout(hold);hold=setTimeout(()=>{if(V){V="";buzz(20);draw()}},600)}});
+["pointerup","pointerleave","pointercancel"].forEach(t=>$("pad").addEventListener(t,()=>clearTimeout(hold)));
+document.addEventListener("keydown",e=>{if(document.querySelector(".scrim.on")||e.target.matches("input,select"))return;
+  if(/^[0-9.]$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("del");else if(e.key==="Enter"&&num(V))$("add").click()});
+$("why").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="taxB")return open($("sTax"));
+  if(b.id==="moreB")return open($("sExtra"));
+  const k=b.dataset.k;if(k==="qty"){S.qty=1;$("qtyN").value=1}else S[k]=0;save();draw()};
+$("offs").onclick=e=>{const b=e.target.closest("button");if(b){S.off=+b.dataset.v;save();draw()}};
+$("tips").onclick=e=>{const b=e.target.closest("button");if(b){S.tip=+b.dataset.v;save();draw()}};
+$("st").onchange=()=>{S.st=$("st").value;const f=ST.find(x=>x[0]===S.st);if(f){S.rate=f[1];$("rate").value=f[1]}save();draw()};
+$("rate").oninput=()=>{S.rate=num($("rate").value);S.st="X";$("st").value="X";save();draw()};
+const setQ=q=>{S.qty=Math.max(1,q);$("qtyN").value=S.qty;save();draw()};
+$("qm").onclick=()=>setQ(S.qty-1);$("qp").onclick=()=>setQ(S.qty+1);
+$("qtyN").oninput=()=>{S.qty=Math.max(1,Math.round(num($("qtyN").value))||1);save();draw()};
+$("add").onclick=()=>{const c=calc();if(!c.p)return;
+  const bits=[S.off?S.off+"% off":"",`tax ${num(S.rate)}%`,S.tip?`tip ${S.tip}%`:""].filter(Boolean).join(" · ");
+  const from=$("real").getBoundingClientRect(),fs=parseFloat(getComputedStyle($("real")).fontSize),first=!S.cart.length;
+  S.cart.push({p:c.p,q:c.q,t:c.total,n:bits,disc:c.disc,tax:c.tax,tip:c.tip});newI=S.cart.length-1;openI=-1;S.qty=1;$("qtyN").value=1;S.off=0;S.tip=0;V="";save();
+  $("list").scrollTop=0;draw();
+  if(!first&&!calm())fly(m(c.total),from,fs);
+};
+// the price lifts off the tag and lands exactly on its line in the receipt
+function fly(txt,from,fs){
+  const li=$("list").querySelector("li"),b=li&&li.querySelector(".l b");if(!b)return;
+  li.classList.remove("new");li.classList.add("wait");
+  const to=b.getBoundingClientRect(),cs=getComputedStyle(b),s0=fs/parseFloat(cs.fontSize),D=560;
+  // the tag's big number fades out where it was
+  const ghost=document.createElement("div");ghost.className="fly";ghost.textContent=txt;
+  ghost.style.cssText=`left:${from.left}px;top:${from.top}px;font-size:${fs}px`;document.body.appendChild(ghost);
+  ghost.animate([{opacity:1},{opacity:0}],{duration:110,fill:"forwards"}).onfinish=()=>ghost.remove();
+  // the flyer is a twin of the receipt price, parked on its final spot and animated in from the tag
+  const f=document.createElement("div");f.textContent=b.textContent;
+  f.style.cssText=`position:fixed;z-index:9;pointer-events:none;white-space:nowrap;transform-origin:0 0;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;font:${cs.font};letter-spacing:${cs.letterSpacing};font-variant-numeric:tabular-nums;line-height:${cs.lineHeight};text-align:right;color:${cs.color}`;
+  document.body.appendChild(f);
+  const dy=from.top+(from.height-to.height*s0)/2-to.top;
+  const startX=from.left-to.left;
+  f.animate([{transform:`translate(${startX}px,${dy}px) scale(${s0})`,color:"#3c3772",opacity:0},
+             {opacity:1,offset:.14},
+             {transform:"none",color:cs.color,opacity:1}],{duration:D,easing:"cubic-bezier(.65,0,.35,1)",fill:"forwards"})
+   .onfinish=()=>{li.classList.remove("wait");li.classList.add("land");f.remove();buzz(10)};
+}
+$("list").onclick=e=>{
+  const rm=e.target.closest("[data-rm]");
+  if(rm){if(busy)return;busy=true;const i=+rm.dataset.rm,li=rm.closest("li");openI=-1;
+    const done=()=>{const it=S.cart.splice(i,1)[0];busy=false;save();draw();
+      toast(m(it.t),()=>{S.cart.splice(i,0,it);growId=S.cart.length>1?it.id:null;save();draw()})};
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return done();
+    // the only item: no strike-off, the whole receipt just rolls up like the trash button
+    if(S.cart.length===1){rollTo(false);setTimeout(done,610);return}
+    // 1. strike it off like a pen on a receipt, 2. fade it, 3. the rows below slide up into its place
+    li.classList.remove("open");li.classList.add("cross");buzz(10);
+    setTimeout(()=>{li.style.height=li.offsetHeight+"px";void li.offsetHeight;li.classList.add("fade");li.style.height="0px"},420);
+    setTimeout(done,760);return}
+  const b=e.target.closest("[data-i]");if(!b)return;const i=+b.dataset.i;openI=openI===i?-1:i;
+  document.querySelectorAll("#list li").forEach(li=>{const o=+li.querySelector("[data-i]").dataset.i===openI;li.classList.toggle("open",o);li.querySelector(".rm").tabIndex=o?0:-1})};
+// tapping anywhere else closes an open Remove
+document.addEventListener("pointerdown",e=>{if(openI>=0&&!e.target.closest("#list li.open")){openI=-1;document.querySelectorAll("#list li.open").forEach(li=>li.classList.remove("open"))}},true);
+$("clr").onclick=()=>{if(busy||!S.cart.length)return;const old=S.cart.slice();openI=-1;
+  const go=()=>{S.cart=[];busy=false;save();draw();toast("whole trip",()=>{S.cart=old;save();draw()})};
+  if(calm())return go();
+  busy=true;rollTo(false);setTimeout(go,610)};
+draw();
+}
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script>
+</body>
+</html>
