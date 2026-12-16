@@ -8,11 +8,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tally">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22tally%20app%20icon%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22f0%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2223%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path%3D%22url%28%23f0%29%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%233c3772%22/%3E%3Cg%20transform%3D%22translate%2850%2046%29%20scale%281.25%29%20translate%28-50%20-54%29%22%3E%3Cg%20transform%3D%22rotate%28-15%2050%2056%29%22%3E%3Cg%20transform%3D%22translate%2819%2045%29%20scale%28.5%29%22%3E%3Cpath%20d%3D%22M63.71%20-8%20C%2066.6%20-48%2C%2074%20-64%2C%2096%20-80%20L%20160%20-116%22%20fill%3D%22none%22%20stroke%3D%22%239a9178%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M45%2028H55L68%2041V82q0%206%20-6%206H38q-6%200%20-6%20-6V41ZM46.36%2041A4.5%204.5%200%201%200%2055.36%2041A4.5%204.5%200%201%200%2046.36%2041Z%22%20fill%3D%22%23fdfbf5%22/%3E%3Cg%20transform%3D%22translate%2819%2045%29%20scale%28.5%29%22%3E%3Cpath%20d%3D%22M63.71%20-8%20L%2062%2016%20C%2061%2030%2C%2058%2052%2C%2061%2066%20C%2063%2074%2C%2072%2074%2C%2080%2064%22%20fill%3D%22none%22%20stroke%3D%22%239a9178%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M50%2033%20L%2075%2031%22%20fill%3D%22none%22%20stroke%3D%22%239a9178%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
-<meta name="claude:search" content="Tally, a one-job shopping calculator: type the shelf price on a paper shelf tag and it shows what you will really pay after sales tax. Sale discounts, tips and quantity hide behind one link, the tax rate is set once, and a printed receipt keeps a running total for a store trip. Similar to a tax calculator or tip calculator app.">
+<meta name="claude:search" content="Tally, a one-job shopping calculator: type the shelf price on a paper shelf tag and it shows what you will really pay after sales tax. Sale discounts, tips and quantity hide behind one link, the tax rate is set once, and a printed receipt keeps a running total for a store trip. Tally Pro adds a trip budget with a warning before you go over, and a side-by-side unit price compare that finds the cheaper size. Similar to a tax calculator or tip calculator app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -101,8 +98,44 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .row{display:grid;gap:8px}.row+.row{margin-top:24px}
 .row>label,.row>.rl{font-weight:500;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+/* Pro: camera price scan */
+.cam{position:relative;flex:none;width:18px;height:18px;margin:0;padding:0;border:0;background:none;color:var(--pmute);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s var(--ease),transform .12s var(--ease)}
+.cam::before{content:"";position:absolute;inset:-13px -12px -13px -8px;border-radius:10px;transition:background-color .15s var(--ease)}
+@media(hover:hover){.cam:hover{color:var(--pink)}}
+.cam:active{transform:scale(.88)}.cam:active::before{background:rgba(0,0,0,.06)}
+.cam svg.i{display:block;width:18px;height:18px;stroke-width:1.6}
+.cam svg.lk{position:absolute;right:-5px;bottom:-4px;width:10px;height:10px;background:var(--paper);border-radius:3px;stroke-width:2}
+.cambox{position:relative;height:min(52vh,420px);border-radius:12px;overflow:hidden;background:#000}
+.cambox video,.cambox canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* the aim box: only its 4 rounded corners are drawn, a bit wider than tall */
+.aim{position:absolute;left:50%;top:50%;width:72%;aspect-ratio:3/2;transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35);transition:transform .25s var(--ease)}
+.aim::before{content:"";position:absolute;inset:0;border:3px solid rgba(255,255,255,.95);border-radius:inherit;transition:border-color .2s var(--ease);
+  --c:30px;-webkit-mask:linear-gradient(#000 0 0) 0 0/var(--c) var(--c) no-repeat,linear-gradient(#000 0 0) 100% 0/var(--c) var(--c) no-repeat,linear-gradient(#000 0 0) 0 100%/var(--c) var(--c) no-repeat,linear-gradient(#000 0 0) 100% 100%/var(--c) var(--c) no-repeat;
+  mask:linear-gradient(#000 0 0) 0 0/var(--c) var(--c) no-repeat,linear-gradient(#000 0 0) 100% 0/var(--c) var(--c) no-repeat,linear-gradient(#000 0 0) 0 100%/var(--c) var(--c) no-repeat,linear-gradient(#000 0 0) 100% 100%/var(--c) var(--c) no-repeat}
+.aim.got::before{border-color:#7ee2a8}.aim.got{transform:translate(-50%,-50%) scale(.97)}
+.shut{position:absolute;left:50%;bottom:16px;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.25);cursor:pointer;transition:transform .12s var(--ease)}
+.shut:active{transform:scale(.9)}
+.cam:not(.locked) svg.lk{display:none}
+.shot img{display:block;width:100%;height:180px;object-fit:contain;border-radius:10px;background:var(--raised)}
+.sst{margin:12px 0 8px;min-height:20px;color:var(--sec);font-size:15px}
+.prog{height:4px;border-radius:2px;background:var(--raised);overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.chips.big button{min-height:52px;padding:0 16px;font-size:20px;font-weight:500}
+.sg{margin-left:auto;align-self:center;display:flex;align-items:center;gap:8px;line-height:16px}.sg .slab{margin:0}
+/* practice tag: stands in for the camera where there isn't one (the artifact viewer) */
+.demo{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#5b5648,#3d3a31 55%,#2b2924);overflow:hidden}
+.demo::before{content:"";position:absolute;left:-10%;right:-10%;top:58%;height:14px;background:#c9c2ae;box-shadow:0 6px 12px rgba(0,0,0,.4)}
+.dtag{position:relative;width:62%;max-width:250px;padding:10px 12px 8px;background:#fffef6;color:#1d1d1f;border-radius:3px;transform:rotate(-2deg);box-shadow:0 6px 16px rgba(0,0,0,.45);font-family:Figtree,sans-serif;animation:sway 4s ease-in-out infinite}
+.dtag .nm{font-size:11px;font-weight:600;letter-spacing:.02em}
+.dtag .pr{display:flex;align-items:flex-start;gap:2px;margin:2px 0;font-weight:700;line-height:1}.dtag .pr i{font-style:normal;font-size:16px;margin-top:4px}.dtag .pr b{font-size:46px}.dtag .pr sup{font-size:20px;margin-top:4px}
+.dtag .un{display:flex;justify-content:space-between;align-items:end;font-size:9px;color:#555}.dtag .bc{width:60px;height:16px;background:repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 3px,#222 3px 5px,transparent 5px 6px)}
+@keyframes sway{50%{transform:rotate(-1deg) translate(3px,-2px)}}
+.cambox.frozen .dtag{animation:none}
+.demonote{position:absolute;left:0;right:0;top:10px;text-align:center;font:12px var(--mono);color:rgba(255,255,255,.75)}
+
 .chips button{min-height:44px;min-width:56px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raised);cursor:pointer;font-variant-numeric:tabular-nums}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#budc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#budc button{min-width:0;padding:0;font-size:14px;letter-spacing:-.01em}
 select,input.f{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--raised);padding:0 12px;width:100%}
 .two{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
 .pct{position:relative}.pct::after{content:"%";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
@@ -120,24 +153,57 @@ select,input.f{min-height:44px;font-size:16px;border-radius:10px;border:1px soli
 .roll::after{content:"";position:absolute;left:12px;right:12px;bottom:-10px;height:12px;background:var(--paper);z-index:-1;
   -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
 .roll.out::after{opacity:0}
+.roll::after{pointer-events:none}
+.roll{touch-action:none;cursor:grab}
+/* split: the roll is cut at every crease, each piece hangs from its own bit of roll */
+.roll.cut{background:none;box-shadow:none}
+.roll .seg{position:absolute;top:0;bottom:0;border-radius:12px;background:inherit;
+  background:repeating-linear-gradient(180deg,transparent 0 5px,rgba(0,0,0,.035) 5px 6px),linear-gradient(#cfc8b5,#f6f2e6 30%,#fdfbf5 50%,#e7e1d0 78%,#b9b19c);
+  box-shadow:0 3px 6px rgba(0,0,0,.3),inset 6px 0 6px -4px rgba(0,0,0,.25),inset -6px 0 6px -4px rgba(0,0,0,.25);transition:left .25s var(--ease),right .25s var(--ease)}
+.roll .seg.l{border-top-right-radius:3px;border-bottom-right-radius:3px}.roll .seg.r{border-top-left-radius:3px;border-bottom-left-radius:3px}
+.roll.spin .seg{animation:spin .75s cubic-bezier(.65,0,.35,1)}.roll.spinback .seg{animation:spin .6s cubic-bezier(.65,0,.35,1) reverse}
 .roll.spin{animation:spin .75s cubic-bezier(.65,0,.35,1)}
 .roll.spinback{animation:spin .6s cubic-bezier(.65,0,.35,1) reverse}
 @keyframes spin{from{background-position:0 0,0 0}to{background-position:0 60px,0 0}}
-.rollhint{margin:20px 0 0;text-align:center;color:var(--mute);font-size:14px;transition:opacity .2s var(--ease)}
+.rollhint{margin:16px 0 0;display:flex;justify-content:center;gap:16px;text-align:center;color:var(--mute);font-size:14px;transition:opacity .2s var(--ease)}
 .rollhint.off{opacity:0}
+.rollhint .hb{margin:0}
+.rollhint[hidden]{display:none}
 .feed{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin:-12px -8px 0;padding:0 14px 16px}
 .rcw.unroll{animation:unroll .75s cubic-bezier(.65,0,.35,1)}
 .rcw.rollup{animation:rollup .6s cubic-bezier(.65,0,.35,1) forwards}
-@keyframes unroll{from{transform:translateY(calc(-100% + 22px))}}
-@keyframes rollup{to{transform:translateY(calc(-100% + 22px))}}
+@keyframes unroll{from{transform:translateY(calc(-1 * var(--ru,100%) + 22px))}}
+@keyframes rollup{to{transform:translateY(calc(-1 * var(--ru,100%) + 22px))}}
 .rcw{min-height:0;margin:0;max-height:100%;display:flex;flex-direction:column;filter:drop-shadow(0 8px 16px rgba(0,0,0,.12)) drop-shadow(0 1px 2px rgba(0,0,0,.1))}
 .rc{min-height:0;display:flex;flex-direction:column;background:var(--paper);color:var(--pink);padding:20px 16px 24px;font:14px/20px var(--mono);
   -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
   mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
 .rh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.rh span+span{flex:1;text-align:right;color:var(--pmute);font-size:12px}
 .trash{position:relative;flex:none;width:36px;height:36px;margin:-6px -8px -6px 0;border:0;border-radius:8px;background:none;color:#b3261e;display:grid;place-items:center;cursor:pointer;transition:background-color .15s var(--ease),transform .4s cubic-bezier(.3,1.8,.5,1)}
+.splitb{flex:none;height:28px;margin:-4px 0;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--acc);font:500 12px var(--mono);display:inline-flex;align-items:center;gap:4px;cursor:pointer;position:relative}
+.splitb::before{content:"";position:absolute;inset:-8px -2px}.splitb:active{transform:scale(.94)}
 .trash:hover{background:#f6e2df}.trash:active{transform:scale(.88);transition-duration:.15s,.08s}
 .trash::before{content:"";position:absolute;inset:-4px}
+.splitb[hidden]{display:none}
+.shb{position:relative;z-index:3;flex:none;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:8px;background:none;color:var(--pink);display:grid;place-items:center;cursor:pointer;transition:background-color .15s var(--ease),transform .15s var(--ease)}
+.shb:hover{background:#eeeae0}.shb:active{transform:scale(.88)}.shb::before{content:"";position:absolute;inset:-6px -4px}
+.rh button{position:relative;z-index:3}
+.shb svg,.pshare svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* the tap area is just the arrow, scaled up: a 44px square in the top right corner */
+.pshare{position:absolute;z-index:3;top:12px;right:2px;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;border:0;padding:0;background:none;touch-action:manipulation;color:var(--pink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pshare:active{transform:scale(.88)}
+.pshare:hover,.pshare.down{background:#eeeae0}
+.pshare{transition:background-color .15s var(--ease),transform .15s var(--ease)}
+/* Pro: share the receipt as a picture */
+.share .shimg{min-height:240px;display:grid;place-items:center;margin:0 -16px;padding:4px 16px 16px;background:var(--raised)}
+.share .shimg img{display:block;max-width:100%;max-height:min(46vh,420px);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);-webkit-touch-callout:default}
+.shrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 8px}
+.shrow button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;color:var(--ink);font:500 12px/1.2 Figtree,sans-serif;cursor:pointer;text-align:center}
+.shrow i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line);transition:transform .12s var(--ease)}
+.shrow button:active i{transform:scale(.92)}
+.shrow button:first-child i{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.shrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#shNote{min-height:20px;text-align:center}
 .trash svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rc ul{flex:1 1 auto;min-height:48px;overflow:auto;scrollbar-width:none;list-style:none;margin:0;padding:4px 0;-webkit-mask:linear-gradient(transparent,#000 8px,#000 calc(100% - 12px),transparent);mask:linear-gradient(transparent,#000 8px,#000 calc(100% - 12px),transparent);border-top:1px dashed #cfc9b8;border-bottom:1px dashed #cfc9b8}
 .rc li{position:relative}
@@ -179,6 +245,102 @@ select,input.f{min-height:44px;font-size:16px;border-radius:10px;border:1px soli
 .clear{flex:none;display:block;margin:4px auto 0;min-height:36px!important;border:0;background:none;color:var(--pmute);font:13px var(--mono);min-height:44px;padding:0 12px;cursor:pointer}
 .clear:hover{color:var(--pink);text-decoration:underline}
 
+/* Pro: budget limit */
+svg.lk{width:13px;height:13px;stroke-width:1.8;flex:none}
+.hb{display:flex;align-items:center;gap:6px;margin:4px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--link);font:500 14px Figtree,sans-serif;cursor:pointer}
+.hb:hover{text-decoration:underline}
+#budset{display:flex;align-items:center;gap:6px}
+#rbud{display:block;margin-top:6px;padding:2px 0;cursor:pointer;border-radius:4px}
+#rbud:hover{background:#f1ede1}
+.sum .meter{display:block;height:4px;margin:0 0 4px;border-radius:2px;background:#e7e1d0;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.7,.2,1),background-color .3s var(--ease)}
+#rbud.over .meter i{background:#b3261e}
+#rbud.over span{color:#b3261e}
+.why .warn{color:#b3261e}
+.usd{position:relative}.usd::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.usd input{padding-left:26px}
+.pl{list-style:none;margin:0 0 8px;padding:0}
+.pl li{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-size:15px}
+.pl em{font-style:normal;font-size:13px;color:var(--mute)}.pl em.on{color:var(--link);font-weight:500}
+.sheet .clear{color:var(--mute);font-family:Figtree,sans-serif;font-size:14px}
+/* Pro: unit price compare */
+.why .cmpl{display:inline-flex;align-items:center;gap:4px}
+.sheet.cmp{max-height:94%}
+.cards{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
+.cc{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--raised);display:grid;gap:6px;align-content:start;transition:border-color .25s var(--ease),background-color .25s var(--ease)}
+.cc{cursor:pointer}
+.cc.win{background:color-mix(in srgb,var(--focus) 10%,var(--raised))}
+.cc.pick{border-color:var(--focus)}
+.chp{flex:1;display:flex;align-items:center;gap:6px;min-height:32px;margin:-4px 0;padding:0;border:0;background:none;font-size:13px;color:var(--sec);cursor:pointer;text-align:left}
+.ch{display:flex;align-items:center;gap:6px;min-height:24px;font-size:13px;color:var(--sec)}
+.ch b{font-weight:600;color:var(--ink)}.ch .tagw2{color:var(--link);font-weight:500}
+.ch .cx{margin-left:auto;width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;position:relative}
+.ch .cx::before{content:"";position:absolute;inset:-8px}
+.cf{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px 8px;cursor:pointer;transition:border-color .15s var(--ease)}
+.cf small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.cf span{display:block;font:500 18px/24px Figtree,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.cf .e{color:var(--mute)}
+.cf.on{border-color:var(--focus)}
+.cf.on span::after{content:"";display:inline-block;width:2px;height:18px;margin-left:2px;vertical-align:-3px;background:var(--focus);animation:blink 1.1s steps(1) infinite}
+.cc select{min-height:40px;font-size:15px;padding:0 8px}
+.cu{min-height:20px;font-size:13px;color:var(--sec);font-variant-numeric:tabular-nums}
+.cc.win .cu{color:var(--ink);font-weight:500}
+.cres{min-height:44px;margin:12px 0 0;font-size:15px;line-height:22px;color:var(--sec)}
+.cres b{color:var(--ink);font-weight:500}
+.cmore{border:0;background:none;color:var(--link);font:500 14px Figtree,sans-serif;min-height:40px;padding:0 2px;cursor:pointer}
+.cf.no{animation:no .3s}
+.cpad{padding-bottom:4px}.cpad button{height:52px;font-size:24px}
+#cadd{margin-top:4px}
+/* Pro: split by tearing the receipt */
+.rc{position:relative}
+.rh,.sum,.tearhint,.piece,.tzone{touch-action:none}
+.tzone{position:absolute;top:0;bottom:0;left:30%;width:40%;z-index:2}
+.tearhint{flex:none;margin:6px 0 0;text-align:center;font:12px var(--mono);color:var(--pmute);opacity:.8}
+.tline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.tline path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.tline .g{stroke:light-dark(#b9b19c,#0b0b0c);stroke-width:4}.tline .f{stroke:#fff;stroke-width:1.5}
+.pieces{flex:0 1 auto;min-height:0;display:flex;align-items:stretch;gap:12px}
+.pieces>.piece{flex:1 1 0;min-width:0}
+.piece{position:relative;min-height:0;display:flex;flex-direction:column;background:var(--paper);color:var(--pink);padding:52px 10px 24px;font:13px/18px var(--mono);cursor:grab;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%}
+.piece .sum{font-size:12px;line-height:18px;padding:0 2px}
+.piece .sum>div{white-space:nowrap}
+.piece .big{font-size:15px;line-height:22px;margin-top:2px}
+.piece .pt{display:inline-block;color:var(--acc)}
+.tape{flex:none;display:flex;justify-content:center;align-items:center;gap:4px 16px;flex-wrap:wrap;margin-top:6px;font:12px var(--mono);color:var(--mute)}
+.tape .clear{margin:0;padding:0 6px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+/* the whole bottom of the piece, down to the teeth and out to the edges, is the budget button */
+.pbud{display:block;margin:0 -12px -24px;padding:8px 12px 24px;cursor:pointer;color:var(--pmute);-webkit-tap-highlight-color:transparent}
+.piece .sum>.pbud{display:block}.pbud>div{display:flex;align-items:baseline;gap:4px}.pbud .meter{display:block}
+.pbud .meter i{transform:none;transition:none}.pbud.over .meter i{background:#b3261e}.pbud.over span{color:#b3261e}
+.pbud.set{padding-top:10px;font-size:12px}
+/* Pro: drag items between the torn pieces */
+.piece .pil{flex:1 1 auto;list-style:none;margin:0;padding:0 0 4px;min-height:56px;border-bottom:1px dashed #cfc9b8;display:flex;flex-direction:column;gap:0;overflow:auto;scrollbar-width:none}
+.piece .pil li{flex:none;display:block}
+.piece .pil .empty{color:var(--pmute);font-size:12px;opacity:.75;padding:12px 2px}
+.chip{position:relative;flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px;align-items:baseline;width:100%;padding:6px 2px;border:0;border-radius:6px;background:var(--paper);font:13px/18px var(--mono);color:var(--pink);text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.chip .n{color:var(--pmute);font-size:12px}
+.chip .l{min-width:0}.chip .l b{font-weight:500}.chip .l>span{overflow:hidden;text-overflow:ellipsis}
+.chip small{grid-column:2;color:var(--pmute);font-size:11px;line-height:16px;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{background:#f1ede1}
+.pieces[style*="--n: 3"] .chip,.pieces[style*="--n: 4"] .chip{font-size:11px;gap:0 4px}
+.pieces[style*="--n: 3"] .chip .l>span:first-child,.pieces[style*="--n: 4"] .chip .l>span:first-child,.pieces[style*="--n: 4"] .chip .dots{display:none}
+.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chip.lift{opacity:.25}
+.chip.fly{position:fixed;left:0;top:0;z-index:20;width:auto;min-width:96px;padding:6px 8px;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.28);cursor:grabbing}
+.chip.shr .l b{color:var(--pmute)}
+.chip.sel{background:#f1ede1}
+.chip .crm{position:absolute;inset:2px 0;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#b3261e;color:#fff;font:500 12px var(--mono);cursor:pointer;animation:crm .15s ease-out}
+@keyframes crm{from{opacity:0;transform:scale(.9)}}
+.addto{flex:none;display:flex;gap:8px;margin:8px 0 4px}
+.addto button{flex:1;min-width:0;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:500 17px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.addto button.ev{background:var(--raised);color:var(--ink)}
+.addto button:active{transform:scale(.97)}
+.add.target{background:var(--raised);color:var(--ink);outline:2px dashed var(--acc);outline-offset:-4px}
+.add.target.over{background:var(--acc);color:#fff}
+.piece.over{background:#efe9d8}
+.piece.bump .pt{animation:bump .3s var(--ease)}
+@keyframes bump{40%{transform:scale(1.08)}}
 .app{position:relative}
 #toast{position:absolute;right:16px;top:4px;z-index:4;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border:0;border-radius:16px;background:var(--raised);color:var(--ink);font:500 14px Figtree,sans-serif;cursor:pointer;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
 #toast::before{content:"";position:absolute;inset:-8px}
@@ -204,7 +366,8 @@ body.splash .tagw svg path{animation-play-state:paused}
   <section class="tagw" aria-label="Price">
     <svg viewBox="0 0 240 100" role="img" aria-label="Tally"><path class="w" pathLength="1" d="M40 88 C 30 70, 36 52, 56 46 C 62 44, 68 30, 70 14 C 69 24, 67 38, 69 44 C 70 48, 76 48, 80 42 C 82 36, 86 32, 90 32 C 84 31, 79 38, 82 43 C 85 48, 91 42, 92 36 C 92 40, 92 45, 95 46 C 98 46, 100 42, 102 38 C 106 30, 110 18, 109 12 C 108 8, 104 10, 104 16 C 104 26, 104 40, 107 45 C 109 47, 113 44, 115 38 C 119 30, 123 18, 122 12 C 121 8, 117 10, 117 16 C 117 26, 117 40, 120 45 C 122 47, 126 44, 128 38 C 129 34, 130 32, 131 32 C 130 38, 130 45, 134 46 C 138 46, 141 40, 142 32 C 142 44, 142 56, 138 62 C 134 68, 127 66, 129 59 C 131 52, 145 47, 160 44"/><path class="x" pathLength="1" d="M63 24 L 76 23"/></svg>
     <div class="tag">
-      <div class="shelf" id="shelf" role="textbox" aria-label="Tag price"><span>$</span><b id="price" class="empty">0</b><i class="caret"></i><em class="slab">Tag price</em></div>
+      <div class="shelf" id="shelf" role="textbox" aria-label="Tag price"><span>$</span><b id="price" class="empty">0</b><i class="caret"></i><div class="sg"><em class="slab">Tag price</em><button class="cam locked" id="camB" aria-label="Scan a price tag with the camera"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><svg class="i lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div></div>
+      <input type="file" id="cam" accept="image/*" capture="environment" hidden>
       <div id="real" class="empty" aria-live="polite">$0.00</div>
       <div class="why" id="why"></div>
     </div>
@@ -212,11 +375,12 @@ body.splash .tagw svg path{animation-play-state:paused}
 
   <section class="mid" aria-label="This trip">
     <div class="roll" id="roll" aria-hidden="true"></div>
-    <p class="rollhint" id="rollhint">Add an item and your receipt prints here</p>
+    <p class="rollhint" id="rollhint"><button class="hb" id="splitE">Split the bill</button><button class="hb" id="budhint"></button></p>
     <div class="feed">
     <div class="rcw" id="rcw" hidden>
       <div class="rc">
-        <div class="rh"><span>This trip</span><span>Tap an item to remove it</span><button class="trash" id="clr" aria-label="Clear the whole trip"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div>
+        <div class="tzone" id="tzone" aria-hidden="true"></div>
+        <div class="rh"><span>This trip</span><span></span><button class="shb" id="shareB" aria-label="Share this receipt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.8 9.6l7.4 3.3 3.2 7.6z"/><path d="m21.5 2.5-11.3 10.4"/></svg></button><button class="splitb" id="splitB" hidden aria-label="Split the receipt evenly"></button><button class="trash" id="clr" aria-label="Clear the whole trip"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div>
         <ul id="list"></ul>
         <div class="sum">
           <div><span>Tag prices</span><i class="dots"></i><span class="num" id="cshelf"></span></div>
@@ -224,13 +388,19 @@ body.splash .tagw svg path{animation-play-state:paused}
           <div><span>Tax</span><i class="dots"></i><span class="num" id="ctax"></span></div>
           <div id="rtip" hidden><span>Tip</span><i class="dots"></i><span class="num" id="ctip"></span></div>
           <div class="big"><span>Total</span><i class="dots"></i><b class="num" id="ctot"></b></div>
+          <div id="rbud" role="button" tabindex="0" aria-label="Change trip budget" hidden><i class="meter"><i id="bmeter"></i></i><div><span id="lbud"></span><i class="dots"></i><span class="num" id="cleft"></span></div></div>
         </div>
+        <button class="clear" id="budset"></button>
+        <p class="tearhint" id="tearhint" hidden>Swipe down the middle to split it</p>
       </div>
+      <div class="pieces" id="pieces" hidden></div>
+      <div class="tape" id="tapeRow" hidden><button class="clear" id="tape">Tape it back together</button></div>
     </div>
     </div>
   </section>
 
   <button class="add" id="add" disabled>Add to trip</button>
+  <div class="addto" id="addTo" hidden></div>
 
 <div class="pad" id="pad" aria-label="Number pad">
     <button><span>1</span></button><button><span>2</span></button><button><span>3</span></button>
@@ -258,6 +428,69 @@ body.splash .tagw svg path{animation-play-state:paused}
   <button class="done" data-close>Done</button>
 </div></div>
 
+<div class="scrim" id="sBud" aria-hidden="true"><div class="sheet" role="dialog" aria-label="Trip budget">
+  <div class="sh"><h2>Trip budget</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="row"><div class="chips" id="budc" role="group" aria-label="Budget"></div></div>
+  <div class="row"><div class="usd"><input class="f" id="budN" inputmode="decimal" placeholder="0.00" aria-label="Budget amount"></div>
+    <p class="note">Counts tax too</p></div>
+  <button class="done" data-close>Done</button>
+  <button class="clear" id="tlock">Test: lock Pro again</button>
+</div></div>
+
+<div class="scrim" id="sCmp" aria-hidden="true"><div class="sheet cmp" role="dialog" aria-label="Compare sizes">
+  <div class="sh"><h2>Compare sizes</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="cards" id="cards"></div>
+  <button class="cmore" id="cplus">+ Add a size</button>
+  <p class="cres" id="cres" aria-live="polite"></p>
+  <div class="pad cpad" id="cpad" aria-label="Number pad for compare">
+    <button><span>1</span></button><button><span>2</span></button><button><span>3</span></button>
+    <button><span>4</span></button><button><span>5</span></button><button><span>6</span></button>
+    <button><span>7</span></button><button><span>8</span></button><button><span>9</span></button>
+    <button data-k="." aria-label="Decimal point"><span>.</span></button><button><span>0</span></button>
+    <button data-k="del" aria-label="Delete, hold to clear"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  </div>
+  <button class="add" id="cadd" disabled>Add the cheaper one</button>
+  <button class="clear" id="cclr">Clear all</button>
+</div></div>
+
+<div class="scrim" id="sScan" aria-hidden="true"><div class="sheet" role="dialog" aria-label="Scan a price">
+  <div class="sh"><h2>Scan a price</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="cambox" id="camBox" hidden><video id="camV" playsinline muted></video><canvas id="camF" hidden></canvas><div class="demo" id="demo" hidden><div class="dtag"><div class="nm">BANANAS, ORGANIC</div><div class="pr"><i>$</i><b>3</b><sup>99</sup></div><div class="un"><span>$0.25 / oz · bunch</span><span class="bc"></span></div></div><p class="demonote">Practice tag, no camera here</p></div><div class="aim" id="aim"></div><button class="shut" id="shut" aria-label="Take photo"></button></div>
+  <div class="shot" id="shot" hidden><img id="scanImg" alt="Your photo of the price tag"></div>
+  <p class="sst" id="scanSt" aria-live="polite"></p>
+  <div class="prog" id="scanP"><i id="scanBar"></i></div>
+  <div class="chips big" id="scanC" role="group" aria-label="Prices found"></div>
+  <button class="done" id="scanAgain" hidden>Scan again</button>
+  <p class="note" style="margin-top:8px;text-align:center">Read on your phone, never uploaded</p>
+</div></div>
+
+<div class="scrim" id="sShare" aria-hidden="true"><div class="sheet share" role="dialog" aria-label="Share receipt">
+  <div class="sh"><h2 id="shT">Share receipt</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="shimg"><img id="shImg" alt="Picture of the receipt"></div>
+  <div class="shrow">
+    <button data-sh="apps"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.8 9.6l7.4 3.3 3.2 7.6z"/><path d="m21.5 2.5-11.3 10.4"/></svg></i>Share to apps</button>
+    <button data-sh="img"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></i>Copy picture</button>
+    <button data-sh="txt"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></i>Copy text</button>
+    <button data-sh="save"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></i>Save</button>
+  </div>
+  <p class="note" id="shNote" aria-live="polite"></p>
+</div></div>
+<div class="scrim" id="sPro" aria-hidden="true"><div class="sheet" role="dialog" aria-label="Tally Pro">
+  <div class="sh"><h2>Tally Pro</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <p class="note" style="margin-bottom:8px">Pay once, keep it for good. No subscription</p>
+  <ul class="pl">
+    <li><span>Budget limit</span><em class="on">Ready</em></li>
+    <li><span>Camera price scan</span><em class="on">Ready</em></li>
+    <li><span>Unit price compare</span><em class="on">Ready</em></li>
+    <li><span>Split the receipt</span><em class="on">Ready</em></li>
+    <li><span>Share receipt</span><em class="on">Ready</em></li>
+    <li><span>Receipt styles</span><em>Soon</em></li>
+    <li><span>Trip history</span><em>Soon</em></li>
+  </ul>
+  <button class="done" id="unlock">Unlock for $2.99</button>
+  <p class="note" style="margin-top:8px;text-align:center">Test version: unlocks free. Real payment comes with the Play Store app</p>
+</div></div>
+
 <script>
 {const sp=document.getElementById("splash");
  // installed app: Android already showed the icon on its own launch screen, so skip ours and just fade the app in
@@ -268,7 +501,11 @@ const ST=[["AL",9.29],["AK",1.82],["AZ",8.38],["AR",9.45],["CA",8.85],["CO",7.81
 const OFFS=[0,10,20,25,30,40,50],TIPS=[0,15,18,20,25];
 const $=id=>document.getElementById(id);
 const KEY="realprice.v1";
-let S={st:"FL",rate:7,off:0,tip:0,qty:1,cart:[]};
+let S={st:"FL",rate:7,off:0,tip:0,qty:1,cart:[],budget:0};
+// Tally Pro: a test switch for now; the real Google Play purchase plugs in here later
+const PKEY="tally.pro";let PRO=false;try{PRO=localStorage.getItem(PKEY)==="1"}catch(e){}
+const LOCK=`<svg class="i lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+const BUDS=[0,25,50,75,100,150,200];
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 function parts(it){
   if(it.tax!=null)return{disc:it.disc||0,tax:it.tax,tip:it.tip||0};
@@ -291,7 +528,7 @@ function calc(){
   const base=p*q,disc=base*S.off/100,sub=base-disc,tax=sub*num(S.rate)/100,tip=sub*S.tip/100;
   return{p,q,base,disc,sub,tax,tip,total:sub+tax+tip};
 }
-function draw(){
+function draw(){normB();
   const c=calc();
   $("real").textContent=m(c.total);$("real").classList.toggle("empty",!c.p);
   // one quiet line explaining the number; every extra in use can be removed with one tap
@@ -299,24 +536,30 @@ function draw(){
   if(c.q>1)bits.push(`<button class="x" data-k="qty" aria-label="Remove quantity">${c.q} × ${m(c.p)} ${X}</button>`);
   if(S.off)bits.push(`<button class="x" data-k="off" aria-label="Remove sale">${S.off}% off ${X}</button>`);
   if(S.tip)bits.push(`<button class="x" data-k="tip" aria-label="Remove tip">${S.tip}% tip ${X}</button>`);
+  // budget: warn on the tag itself, before the item goes on the receipt
+  const B=S.parts>1?0:num(S.budget),after=S.cart.reduce((a,b)=>a+b.t,0)+c.total;
+  if(B&&after>B+.004)bits.push(`<span class="warn">${m(after-B)} over budget</span>`);
   bits.push(`<button class="plus" id="moreB">+ Sale, tip, qty</button>`);
+  const cmpL=`<button class="plus cmpl" id="cmpB">${PRO?"":LOCK}Compare sizes</button>`;bits.push(cmpL);
   $("why").innerHTML=c.p?bits.join(""):`<span>With tax</span><button id="taxB" aria-label="Change sales tax, now ${taxLabel()}">${taxLabel()}</button>`;
   $("price").textContent=V?Number(V.split(".")[0]).toLocaleString("en-US")+(V.includes(".")?"."+V.split(".")[1]:""):"0";$("price").classList.toggle("empty",!V);
-  $("add").disabled=!c.p;
-  chips("offs",OFFS,"off",v=>v?v+"%":"None");chips("tips",TIPS,"tip",v=>v?v+"%":"None");
+  $("add").disabled=!c.p;const spl=S.parts>1;
+  if(!(dg&&dg.fly&&dg.k!=null))addLabel();
+  chips("offs",OFFS,"off",v=>v?v+"%":"None");chips("tips",TIPS,"tip",v=>v?v+"%":"None");chips("budc",BUDS,"budget",v=>"$"+v);$("budc").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===getB(budP)));
   drawCart();
 }
 function drawCart(){
   const adding=newI>=0;
   const n=S.cart.reduce((a,b)=>a+b.q,0),t=S.cart.reduce((a,b)=>a+b.t,0),sh=S.cart.reduce((a,b)=>a+b.p*b.q,0);
   // the paper grows and shrinks smoothly, carrying the totals with it
-  const rc=document.querySelector(".rc"),was=!$("rcw").hidden&&shown,h0=was?rc.getBoundingClientRect().height:0;
-  rollTo(S.cart.length>0);
+  const rc=document.querySelector(".rc"),was=!$("rcw").hidden&&shown&&!rc.hidden,h0=was?rc.getBoundingClientRect().height:0;
+  drawPieces(t,S.cart.map(parts).reduce((a,b)=>a+b.tax,0));
+  rollTo(S.cart.length>0||S.parts>1);
   // remember where each row was, so the rows can glide to their new spots instead of jumping
   tagIds();const before={};$("list").querySelectorAll("li[data-id]").forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
-  // newest on top, so the item you just added is always in view
+  // in order: item 1 on top, the newest at the bottom (the list scrolls down to it)
   $("list").innerHTML=S.cart.map((it,i)=>{const b=parts(it),line=[b.disc?`− ${m(b.disc)} sale`:"",`+ ${m(b.tax)} tax`,b.tip?`+ ${m(b.tip)} tip`:""].filter(Boolean).join("<br>");
-    return `<li data-id="${it.id}" class="${i===openI?"open":""}${i===newI?" new":""}"><button class="it" data-i="${i}" aria-expanded="${i===openI}"><span class="n">${i+1}</span><span class="l"><span>${it.q>1?it.q+" × ":""}${m(it.p)}</span><i class="dots"></i><b class="num">${m(it.t)}</b></span><small>${line}</small></button><button class="rm" data-rm="${i}" tabindex="${i===openI?0:-1}">Remove</button></li>`}).reverse().join("");
+    return `<li data-id="${it.id}" class="${i===openI?"open":""}${i===newI?" new":""}"><button class="it" data-i="${i}" aria-expanded="${i===openI}"><span class="n">${i+1}</span><span class="l"><span>${it.q>1?it.q+" × ":""}${m(it.p)}</span><i class="dots"></i><b class="num">${m(it.t)}</b></span><small>${line}</small></button><button class="rm" data-rm="${i}" tabindex="${i===openI?0:-1}">Remove</button></li>`}).join("");
   newI=-1;
   // an item coming back from Undo opens its own gap, pushing the rows below down as it grows
   const g=growId&&$("list").querySelector(`li[data-id="${growId}"]`);growId=null;
@@ -328,19 +571,27 @@ function drawCart(){
   // the totals count up to the new amount, starting as the new price lands on the receipt
   const tot=S.cart.map(parts).reduce((a,b)=>({disc:a.disc+b.disc,tax:a.tax+b.tax,tip:a.tip+b.tip}),{disc:0,tax:0,tip:0});
   $("rsale").hidden=!(tot.disc>.004);$("rtip").hidden=!(tot.tip>.004);
-  const run=()=>{tween($("cshelf"),sh);tween($("csale"),tot.disc,"−");tween($("ctax"),tot.tax);tween($("ctip"),tot.tip);tween($("ctot"),t)};
+  // budget: a thin meter under the total and what's left (or how far over)
+  const B=num(S.budget),left=B-t,over=B>0&&left<-.004,lk=PRO?"":LOCK;
+  $("rbud").hidden=!B;$("budset").hidden=!!B;$("rbud").classList.toggle("over",over);
+  $("lbud").textContent=over?`Over ${m(B)} by`:`Left of ${m(B)}`;
+  $("budset").innerHTML=lk+"Set a budget";$("budhint").innerHTML=B?`Budget ${m(B)}`:lk+"Set a budget";
+  const run=()=>{tween($("cshelf"),sh);tween($("csale"),tot.disc,"−");tween($("ctax"),tot.tax);tween($("ctip"),tot.tip);tween($("ctot"),t);
+    if(B){tween($("cleft"),Math.abs(left));$("bmeter").style.transform=`scaleX(${Math.min(1,t/B)})`}};
   if(adding&&was)setTimeout(run,420);else run();
-  if(was&&shown&&!calm()){const h1=rc.getBoundingClientRect().height;
+  if(was&&shown&&!rc.hidden&&!calm()){const h1=rc.getBoundingClientRect().height;
     if(Math.abs(h1-h0)>1)rc.animate([{height:h0+"px"},{height:h1+"px"}],{duration:380,easing:"cubic-bezier(.65,0,.35,1)"})}
 }
 let undoFn=null,tt,openI=-1,newI=-1,busy=false,shown=null,growId=null;
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+// rolled up = only the torn teeth peek out under the roll, like the empty roll (the paper, not the tape link under it)
+function setRu(){const w=$("rcw"),p=$("pieces").hidden?document.querySelector(".rc"):$("pieces");w.style.setProperty("--ru",(p.getBoundingClientRect().bottom-w.getBoundingClientRect().top)+"px")}
 function rollTo(on){
   const w=$("rcw"),roll=$("roll"),h=$("rollhint");
   if(shown===on)return;const first=shown===null;shown=on;
-  const anim=(el,c)=>{el.classList.remove("unroll","rollup","spin","spinback");void el.offsetWidth;el.classList.add(c)};
+  const anim=(el,c)=>{el.classList.remove("unroll","rollup","spin","spinback");void el.offsetWidth;if(el===w)setRu();el.classList.add(c)};
   if(on){w.hidden=false;roll.classList.add("out");h.classList.add("off");h.hidden=true;
-    if(!first&&!calm()){anim(w,"unroll");anim(roll,"spin");buzz(12)}}
+    if(!first&&!calm()){anim(w,"unroll");anim(roll,"spin");$("tapeRow").animate([{opacity:0},{opacity:0,offset:.85},{opacity:1}],{duration:850});buzz(12)}}
   else if(first||calm()){w.hidden=true;roll.classList.remove("out");h.hidden=false;h.classList.remove("off")}
   else{anim(w,"rollup");anim(roll,"spinback");
     setTimeout(()=>{if(shown)return;w.hidden=true;w.classList.remove("rollup");roll.classList.remove("out");h.hidden=false;void h.offsetWidth;h.classList.remove("off")},600)}
@@ -354,7 +605,7 @@ $("toast").onclick=()=>{undoFn&&undoFn();undoFn=null;clearTimeout(tt);$("toast")
 
 let opener=null;
 function open(s){opener=document.activeElement;s.classList.add("on");s.setAttribute("aria-hidden","false");setTimeout(()=>s.querySelector("[data-close]").focus(),50)}
-function close(s){s.classList.remove("on");s.setAttribute("aria-hidden","true");opener&&opener.focus&&opener.focus()}
+function close(s){if(s.id==="sScan")stopLive();if(s.id==="sShare")setTimeout(()=>$("pieces").querySelectorAll(".pshare.down").forEach(b=>b.classList.remove("down")),0);s.classList.remove("on");s.setAttribute("aria-hidden","true");opener&&opener.focus&&opener.focus()}
 document.querySelectorAll(".scrim").forEach(s=>s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-close]"))close(s)}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".scrim.on").forEach(close)});
 
@@ -381,6 +632,7 @@ document.addEventListener("keydown",e=>{if(document.querySelector(".scrim.on")||
 $("why").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id==="taxB")return open($("sTax"));
   if(b.id==="moreB")return open($("sExtra"));
+  if(b.id==="cmpB")return openCmp();
   const k=b.dataset.k;if(k==="qty"){S.qty=1;$("qtyN").value=1}else S[k]=0;save();draw()};
 $("offs").onclick=e=>{const b=e.target.closest("button");if(b){S.off=+b.dataset.v;save();draw()}};
 $("tips").onclick=e=>{const b=e.target.closest("button");if(b){S.tip=+b.dataset.v;save();draw()}};
@@ -389,16 +641,447 @@ $("rate").oninput=()=>{S.rate=num($("rate").value);S.st="X";$("st").value="X";sa
 const setQ=q=>{S.qty=Math.max(1,q);$("qtyN").value=S.qty;save();draw()};
 $("qm").onclick=()=>setQ(S.qty-1);$("qp").onclick=()=>setQ(S.qty+1);
 $("qtyN").oninput=()=>{S.qty=Math.max(1,Math.round(num($("qtyN").value))||1);save();draw()};
-$("add").onclick=()=>{const c=calc();if(!c.p)return;
+let eatClick=false;
+// split + a price typed: the Add button becomes one button per receipt plus "Split"
+function addLabel(){const c=calc(),n=S.parts,pick=n>1&&!!c.p;
+  $("add").hidden=pick;$("addTo").hidden=!pick;$("add").textContent="Add to trip";
+  if(pick)$("addTo").innerHTML=Array.from({length:n},(_,k)=>`<button data-to="${k}" aria-label="Add ${m(c.total)} to receipt ${k+1}">${n===2?"Add to "+(k+1):k+1}</button>`).join("")+`<button class="ev" data-to="-1" aria-label="Add ${m(c.total)} split evenly">Split</button>`}
+$("addTo").onclick=e=>{const b=e.target.closest("[data-to]");if(!b)return;const k=+b.dataset.to;addTo=k<0?null:k;$("add").click();
+  const el=k<0?null:$("pieces").querySelector(`.piece[data-p="${k}"]`);if(el&&!calm()){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}};
+$("add").onclick=()=>{if(eatClick){eatClick=false;return}const c=calc();if(!c.p)return;
   const bits=[S.off?S.off+"% off":"",`tax ${num(S.rate)}%`,S.tip?`tip ${S.tip}%`:""].filter(Boolean).join(" · ");
   const from=$("real").getBoundingClientRect(),fs=parseFloat(getComputedStyle($("real")).fontSize),first=!S.cart.length;
-  S.cart.push({p:c.p,q:c.q,t:c.total,n:bits,disc:c.disc,tax:c.tax,tip:c.tip});newI=S.cart.length-1;openI=-1;S.qty=1;$("qtyN").value=1;S.off=0;S.tip=0;V="";save();
-  $("list").scrollTop=0;draw();
-  if(!first&&!calm())fly(m(c.total),from,fs);
+  S.cart.push({p:c.p,q:c.q,t:c.total,n:bits,disc:c.disc,tax:c.tax,tip:c.tip});if(addTo!=null&&S.parts>1)S.cart[S.cart.length-1].o=addTo;addTo=null;newI=S.cart.length-1;openI=-1;S.qty=1;$("qtyN").value=1;S.off=0;S.tip=0;V="";save();
+  draw();$("list").scrollTop=$("list").scrollHeight;
+  if(!first&&!calm()&&S.parts<2)fly(m(c.total),from,fs);
+  // a stronger buzz the moment this item takes the trip over budget
+  const B=S.parts>1?0:num(S.budget),tt2=S.cart.reduce((a,b)=>a+b.t,0);
+  if(B&&tt2>B+.004&&tt2-c.total<=B+.004)setTimeout(()=>buzz([30,60,30]),first||calm()?0:560);
 };
+// budget: Pro only; locked taps open the Pro sheet first
+// split: tear the receipt down the middle; every tear adds one person, up to 4, always an even split
+S.parts=Math.min(4,Math.max(1,S.parts|0||1));
+// an item on a piece: solid if it's only theirs, dashed with its share if it's split evenly
+let chipSel=-1;
+const chip=(k,n)=>{const it=S.cart[k],sh=!(it.o!=null&&it.o<n),sel=k===chipSel,x=parts(it).tax;return `<button class="chip${sh?" shr":""}${sel?" sel":""}" data-ci="${k}" aria-label="Item ${k+1}, ${m(it.t)}${sh?", split evenly":""}. Drag it to another piece, tap to remove it"><span class="n">${k+1}</span><span class="l"><span>${sh?"÷"+n:m(it.p*it.q)}</span><i class="dots"></i><b class="num">${m(sh?it.t/n:it.t)}</b></span><small>${sh?"of "+m(it.t):"+ "+m(x)+" tax"}</small>${sel?`<span class="crm" data-crm="${k}" role="button">Remove</span>`:""}</button>`};
+function cutRoll(){const roll=$("roll"),ps=[...$("pieces").querySelectorAll(".piece")];
+  if($("pieces").hidden||$("rcw").hidden||ps.length<2){roll.classList.remove("cut");roll.innerHTML="";return}
+  const R=roll.getBoundingClientRect(),xs=ps.slice(1).map((p,i)=>(ps[i].getBoundingClientRect().right+p.getBoundingClientRect().left)/2-R.left),g=5;
+  const edges=[0,...xs,R.width];
+  roll.innerHTML=edges.slice(0,-1).map((a,i)=>{const L=i?a+g:0,Rt=i<xs.length?R.width-edges[i+1]+g:0;return `<i class="seg${i<xs.length?" l":""}${i?" r":""}" style="left:${L}px;right:${Rt}px"></i>`}).join("");
+  roll.classList.add("cut")}
+addEventListener("resize",()=>cutRoll());
+// a piece's budget: a meter and what's left, or a quiet "Set budget"
+const pb=(i,c)=>{const B=getB(i),l=B-c,o=B>0&&l<-.004;
+  if(!B)return `<div class="pbud set" data-pb="${i}" role="button" tabindex="0" aria-label="Set a budget for this receipt">${PRO?"":LOCK}Set budget</div>`;
+  return `<div class="pbud${o?" over":""}" data-pb="${i}" role="button" tabindex="0" aria-label="Budget ${m(B)}, change it"><i class="meter"><i style="transform:scaleX(${Math.min(1,c/B)})"></i></i><div><span>${o?"Over":"Left"}</span><i class="dots"></i><span class="num">${m(Math.abs(l))}</span></div></div>`};
+function drawPieces(t,tax){const n=S.parts,on=n>1,rc=document.querySelector(".rc");requestAnimationFrame(cutRoll);
+  rc.hidden=on;$("pieces").hidden=!on;$("tapeRow").hidden=!on;$("tearhint").hidden=on||!S.cart.length||!!S.tore;$("splitB").innerHTML=(PRO?"":LOCK)+"Split";$("camB").classList.toggle("locked",!PRO);$("splitE").innerHTML=(PRO?"":LOCK)+"Split the bill";
+  if(!on)return;
+  // split to the cent: the first pieces take the leftover cents so the pieces add up exactly
+  // items you assigned go to that piece; everything else ("All") is split evenly, to the cent
+  const own=Array.from({length:n},()=>({c:0,tax:0,disc:0,tip:0,k:0}));let sh=0,shTax=0,shDisc=0,shTip=0,shK=0;
+  S.cart.forEach(it=>{const c=Math.round(it.t*100),b=parts(it),o=it.o;
+    if(o!=null&&o<n){own[o].c+=c;own[o].tax+=b.tax;own[o].disc+=b.disc;own[o].tip+=b.tip;own[o].k++}else{sh+=c;shTax+=b.tax;shDisc+=b.disc;shTip+=b.tip;shK++}});
+  const base=Math.floor(sh/n),rem=sh-base*n;
+  const jag=(side)=>{const pts=[];for(let k=0;k<=16;k++){const y=k*100/16,o=k%2?3:0;pts.push(side==="L"?`${o}px ${y}%`:`calc(100% - ${o}px) ${100-y}%`)}return pts};
+  $("pieces").style.setProperty("--n",n);
+  $("pieces").innerHTML=Array.from({length:n},(_,i)=>{const c=(own[i].c+base+(i<rem?1:0))/100,tx=own[i].tax+shTax/n,
+      mine=S.cart.map((it,k)=>k).filter(k=>S.cart[k].o===i||!(S.cart[k].o!=null&&S.cart[k].o<n));
+    const L=i>0?jag("L"):["0 0","0 100%"],R=i<n-1?jag("R"):["100% 100%","100% 0"];
+    const poly=`polygon(${[...L,...R].join(",")})`,rot=(i-(n-1)/2)*.6;
+    const ds=own[i].disc+shDisc/n,tp=own[i].tip+shTip/n,row=(l,v,c)=>`<div${c?` class="${c}"`:""}><span>${l}</span><i class="dots"></i><span class="num">${v}</span></div>`;
+    // same layout as the whole receipt: header, items, then the totals at the bottom
+    return `<div class="piece" data-p="${i}" style="clip-path:${poly};transform:rotate(${rot}deg)"><button class="pshare" data-ps="${i}" aria-label="Share this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.8 9.6l7.4 3.3 3.2 7.6z"/><path d="m21.5 2.5-11.3 10.4"/></svg></button><ul class="pil">${mine.length?mine.map(k=>`<li>${chip(k,n)}</li>`).join(""):`<li class="empty">${S.cart.length?"Drag items here":"Add items here"}</li>`}</ul>
+      <div class="sum">${row(n>2?"Tags":"Tag prices",m(c-tx-tp+ds))}${ds>.004?row("Sales","− "+m(ds),"neg"):""}<div class="px"><span>Tax</span><i class="dots"></i><span class="num">${m(tx)}</span></div>${tp>.004?row("Tip",m(tp)):""}<div class="big"><span>Total</span><i class="dots"></i><b class="num pt">${m(c)}</b></div>${pb(i,c)}</div></div>`}).join("");
+}
+let tear=null;
+const tearSvg=el=>{const ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg");sv.setAttribute("class","tline");
+  // a dark gap with a white paper fiber in it, like a real rip
+  const g=document.createElementNS(ns,"path"),f=document.createElementNS(ns,"path");g.setAttribute("class","g");f.setAttribute("class","f");
+  sv.append(g,f);el.appendChild(sv);return{parentNode:sv,setAttribute:(k,v)=>{g.setAttribute(k,v);f.setAttribute(k,v)}}};
+// the rip: a jagged line down the middle, from the edge you started at to your finger
+function tearPath(tr,len){const{w,h,top}=tr,x=w/2,y0=top?0:h,dir=top?1:-1,pts=[`M${x} ${y0}`];
+  for(let d=7,k=0;d<len;d+=7,k++)pts.push(`L${x+(k%2?2.5:-2.5)} ${y0+dir*d}`);pts.push(`L${x} ${y0+dir*len}`);tr.pa.setAttribute("d",pts.join(" "))}
+function tearDown(e){if(tear||e.button>0||nearShare(e.clientX,e.clientY)||(!e.target.closest(".tzone")&&e.target.closest("button:not(.piece),a,select,input,[role=button]")))return;
+  const pc=e.target.closest(".piece"),rc=!pc&&e.target.closest(".rc");if(!pc&&!rc)return;
+  if(rc&&!e.target.closest(".tzone,.rh,.sum,.tearhint"))return;    // full receipt: the middle strip, or the top/bottom rows; the sides keep scrolling the list
+  const el=pc||rc,r=el.getBoundingClientRect();
+  tear={el,pi:pc?+pc.dataset.p:-1,w:r.width,h:r.height,r,y:e.clientY,x:e.clientX,on:false,len:0,id:e.pointerId,zone:!!e.target.closest(".tzone")}}
+function tearMove(e){if(!tear||e.pointerId!==tear.id)return;const dy=Math.abs(e.clientY-tear.y),dx=Math.abs(e.clientX-tear.x);
+  if(tear.tape)return tapeMove(e);
+  if(!tear.on){if(dx>14&&dx>dy*(tear.pi>=0&&S.parts>1?1:2)){if(tear.pi>=0&&S.parts>1){tear.tape=true;try{tear.el.setPointerCapture(e.pointerId)}catch(_){}return tapeMove(e)}tear=null;return}if(dy<8)return;tear.y0=tear.y;
+    if(S.parts>=4){buzz(30);tear=null;return}
+    tear.top=e.clientY>tear.y;tear.on=true;tear.pa=tearSvg(tear.el);try{tear.el.setPointerCapture(e.pointerId)}catch(_){}}
+  e.preventDefault();const r=tear.r;tear.len=Math.max(0,Math.min(tear.h,tear.top?e.clientY-r.top:r.bottom-e.clientY));tearPath(tear,tear.len);
+  const st=Math.floor(tear.len/24);if(st!==tear.st){tear.st=st;buzz(4)}}
+// sideways over the crease: the piece follows your finger, the neighbour lights up, let go to tape them into one
+function tapeMove(e){e.preventDefault();const dx=e.clientX-tear.x,n=S.parts,nb=tear.pi+(dx>0?1:-1);
+  tear.el.style.transform=`translateX(${dx*.5}px)`;
+  const ps=$("pieces").querySelectorAll(".piece"),hit=nb>=0&&nb<n&&Math.abs(dx)>tear.w*.35?ps[nb]:null;
+  ps.forEach(p=>p!==tear.el&&p.classList.toggle("over",p===hit));if(hit&&tear.nb!==nb)buzz(8);tear.nb=hit?nb:null}
+function mergePieces(a,b){const lo=Math.min(a,b),hi=Math.max(a,b);
+  S.cart.forEach(it=>{if(it.o===hi)it.o=lo;else if(it.o>hi)it.o--});if(Array.isArray(S.pbud)&&S.pbud.length===S.parts){S.pbud[lo]=Math.round((S.pbud[lo]+S.pbud[hi])*100)/100;S.pbud.splice(hi,1)}S.parts--;
+  if(S.parts<2){S.parts=1;S.cart.forEach(it=>delete it.o)}save();buzz([20,30,12]);draw();
+  const el=S.parts>1?$("pieces").querySelector(`.piece[data-p="${lo}"]`):document.querySelector(".rc");
+  if(el&&!calm())el.animate([{transform:"scaleX(.92)",opacity:.7},{transform:"none",opacity:1}],{duration:300,easing:"cubic-bezier(.2,.8,.3,1.2)"})}
+function tearUp(e){if(!tear||e.pointerId!==tear.id)return;const tr=tear;tear=null;
+  if(tr.tape){$("pieces").querySelectorAll(".piece.over").forEach(p=>p.classList.remove("over"));
+    if(tr.nb!=null)return mergePieces(tr.pi,tr.nb);
+    if(!calm())tr.el.animate([{transform:tr.el.style.transform},{transform:getComputedStyle(tr.el).transform==="none"?"none":""}],{duration:180,easing:"ease-out"});
+    tr.el.style.transform=`rotate(${(tr.pi-(S.parts-1)/2)*.6}deg)`;return}
+  if(!tr.on){if(tr.zone){const z=$("tzone");z.style.pointerEvents="none";const u=document.elementFromPoint(e.clientX,e.clientY);z.style.pointerEvents="";
+    const b=u&&u.closest("button,[role=button]");if(b)b.click()}return}
+  const done=tr.len>=tr.h*.35||Math.abs(e.clientY-tr.y0)>=80;
+  // short swipe: the rip closes back up
+  const anim=(to,ms,cb)=>{const from=tr.len,t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms),ez=1-(1-k)**3;tearPath(tr,from+(to-from)*ez);if(k<1)requestAnimationFrame(f);else cb()};requestAnimationFrame(f)};
+  if(!done)return anim(0,220,()=>tr.pa.parentNode.remove());
+  anim(tr.h,140,()=>{tr.pa.parentNode.remove();
+    if(!PRO){afterPro=null;return open($("sPro"))}
+    const from=S.parts;S.parts=Math.min(4,from+1);S.tore=1;save();buzz([12,40,24]);draw();
+    // the pieces start touching at the rip, then pull apart
+    if(!calm())$("pieces").querySelectorAll(".piece").forEach((p,i,a)=>{const mid=(a.length-1)/2,off=(mid-i)*12;
+      p.animate([{transform:`translateX(${off}px) rotate(0deg)`,opacity:.6},{transform:`rotate(${(i-mid)*.6}deg)`,opacity:1}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})})})}
+$("rcw").addEventListener("pointerdown",tearDown);
+// pull down from the roll: tears the receipt (or the piece under your finger); on an empty roll it splits the bill
+$("roll").addEventListener("pointerdown",e=>{if(tear||e.button>0)return;
+  if($("rcw").hidden){const y0=e.clientY,id=e.pointerId,mv=ev=>{if(ev.pointerId!==id)return;if(ev.clientY-y0>=50){end();$("splitE").click()}},end=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",end)};
+    addEventListener("pointermove",mv);addEventListener("pointerup",end);return}
+  const ps=[...$("pieces").querySelectorAll(".piece")],pc=S.parts>1?ps.find(p=>{const b=p.getBoundingClientRect();return e.clientX<b.right+6})||ps[ps.length-1]:null,el=pc||document.querySelector(".rc"),r=el.getBoundingClientRect();
+  tear={el,pi:-1,w:r.width,h:r.height,r,y:e.clientY,x:e.clientX,on:false,len:0,id:e.pointerId,zone:false}});
+$("roll").addEventListener("touchstart",e=>{if(e.touches.length===1)e.preventDefault()},{passive:false});
+// Android (the Claude app, the installed app) only keeps its hands off a vertical drag when the page cancels touchstart
+// a piece's share arrow counts by where the finger is (its box plus 8px), not by which element the phone thinks it hit
+const nearShare=(x,y)=>[...$("pieces").querySelectorAll(".pshare")].find(b=>{const r=b.getBoundingClientRect();return x>=r.left-8&&x<=r.right+8&&y>=r.top-8&&y<=r.bottom+8})||null;
+const tearable=t=>!t.closest(".pshare")&&!!(t.closest(".piece")||t.closest(".tzone")||(t.closest(".rh,.sum,.tearhint")&&!t.closest("button,a,select,input,[role=button]")));
+$("rcw").addEventListener("touchstart",e=>{if(e.touches.length===1&&!nearShare(e.touches[0].clientX,e.touches[0].clientY)&&tearable(e.target)&&(S.cart.length||S.parts>1)&&(S.parts<4||e.target.closest(".piece")))e.preventDefault()},{passive:false});
+$("rcw").addEventListener("touchmove",e=>{if(tear||dg)e.preventDefault()},{passive:false});
+// tapping the hint tears it for you, in case a swipe can't get through
+function autoTear(el){if(S.parts>=4)return;if(!PRO){afterPro=null;return open($("sPro"))}
+  const r=el.getBoundingClientRect(),tr={el,w:r.width,h:r.height,top:true,pa:tearSvg(el)},t0=performance.now();
+  const f=now=>{const k=Math.min(1,(now-t0)/420),ez=k<.5?2*k*k:1-(-2*k+2)**2/2;tearPath(tr,tr.h*ez);buzz(k<1&&Math.random()<.15?4:0);
+    if(k<1)return requestAnimationFrame(f);tr.pa.parentNode.remove();S.parts=Math.min(4,S.parts+1);S.tore=1;save();buzz([12,40,24]);draw()};
+  calm()?(tr.pa.parentNode.remove(),S.parts++,save(),draw()):requestAnimationFrame(f)}
+$("tearhint").onclick=()=>autoTear(document.querySelector(".rc"));
+$("splitB").onclick=()=>autoTear(document.querySelector(".rc"));
+// split before anything is on the trip: two empty pieces unroll right away
+$("splitE").onclick=()=>{if(!PRO){afterPro=null;return open($("sPro"))}S.parts=2;S.tore=1;save();buzz([12,40,24]);draw()};
+// on the pieces, one more person = tear the last piece
+window.addEventListener("pointermove",tearMove,{passive:false});
+window.addEventListener("pointerup",tearUp);window.addEventListener("pointercancel",e=>{if(tear&&tear.pa)tear.pa.parentNode.remove();tear=null});
+$("tape").onclick=()=>{const ps=[...$("pieces").querySelectorAll(".piece")],n=ps.length,go=()=>{S.parts=1;S.cart.forEach(it=>delete it.o);save();draw();
+    const rc=document.querySelector(".rc");if(!calm())rc.animate([{opacity:0,transform:"scale(.98)"},{opacity:1,transform:"none"}],{duration:260,easing:"ease-out"})};
+  if(calm()||!n)return go();buzz(10);
+  // nothing on it: both pieces roll up into their rolls, then the rolls slide together into one
+  if(!S.cart.length){const w=$("rcw"),roll=$("roll"),segs=[...roll.querySelectorAll(".seg")];
+    w.classList.remove("unroll","rollup");roll.classList.remove("spin","spinback");void w.offsetWidth;setRu();w.classList.add("rollup");const fa=$("tapeRow").animate([{opacity:1},{opacity:0}],{duration:150,fill:"forwards"});segs.forEach(g=>g.animate([{backgroundPosition:"0 60px,0 0"},{backgroundPosition:"0 0,0 0"}],{duration:600,easing:"cubic-bezier(.65,0,.35,1)"}));
+    setTimeout(()=>{const R=roll.getBoundingClientRect().width,c=segs.length;const pc=$("pieces");pc.style.transition="gap .32s cubic-bezier(.65,0,.35,1)";pc.style.gap="0px";pc.querySelectorAll(".piece").forEach(q=>{q.style.transition="transform .32s";q.style.transform="none"});segs.forEach((g,i)=>{g.style.transition="left .32s cubic-bezier(.65,0,.35,1),right .32s cubic-bezier(.65,0,.35,1),border-radius .32s";g.style.left=i*R/c+"px";g.style.right=(R-(i+1)*R/c)+"px";const a=i?0:12,b=i<c-1?0:12;g.style.borderRadius=`${a}px ${b}px ${b}px ${a}px`});
+      // the halves meet in the middle; once they touch, it's one roll again
+      setTimeout(()=>{S.parts=1;S.cart.forEach(it=>delete it.o);save();buzz(8);
+        fa.cancel();pc.style.transition=pc.style.gap="";shown=false;w.hidden=true;w.classList.remove("rollup");roll.classList.remove("out");const h=$("rollhint");h.hidden=false;void h.offsetWidth;h.classList.remove("off");draw()},340)},600);
+    return}
+  // the pieces slide back together, then the whole receipt is back
+  ps.forEach((p,i)=>{const mid=(n-1)/2;p.animate([{transform:getComputedStyle(p).transform==="none"?"none":getComputedStyle(p).transform},{transform:`translateX(${(mid-i)*12}px)`}],{duration:220,easing:"cubic-bezier(.6,0,.4,1)",fill:"forwards"})});
+  setTimeout(go,230)};
+// grab an item and drop it on a piece (or on Add to split it evenly); a plain tap only shows Remove
+function moveItem(k,to){const it=S.cart[k],n=S.parts,was=it.o!=null&&it.o<n?it.o:-1;if(to===was)return false;
+  if(to<0)delete it.o;else it.o=to;save();buzz(10);draw();
+  if(!calm()){const el=to<0?null:$("pieces").querySelector(`.piece[data-p="${to}"]`);
+    if(el){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}
+    const c=document.querySelector(`.chip[data-ci="${k}"]`);if(c)c.animate([{transform:"scale(.85)",opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"cubic-bezier(.2,.8,.3,1.2)"})}
+  return true}
+let dg=null,addTo=null;
+const dropAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest(dg&&dg.k==null?"#pieces .piece":"#pieces .piece,#add")};
+// budgets: one for the trip, or one per piece once it's split (the trip budget splits evenly; taping back adds them up)
+let budP=-1;
+const getB=p=>p<0?num(S.budget):(S.pbud&&S.pbud[p])||0;
+function setB(p,v){if(p<0)S.budget=v;else{normB();S.pbud[p]=v}}
+function normB(){const n=S.parts,arr=Array.isArray(S.pbud);
+  if(n>1){if(!arr||S.pbud.length!==n){const c=Math.round((arr?S.pbud.reduce((a,b)=>a+b,0):num(S.budget))*100),b=Math.floor(c/n);S.pbud=Array.from({length:n},(_,i)=>(b+(i<c-b*n?1:0))/100);save()}}
+  else if(arr){S.budget=Math.round(S.pbud.reduce((a,b)=>a+b,0)*100)/100;delete S.pbud;save()}}
+let crmDown=null,pbDown=null;
+$("rcw").addEventListener("pointerdown",e=>{const x=e.target.closest(".crm");if(x){crmDown=x;return}const c=e.target.closest(".chip");if(!c||e.button>0)return;
+  dg={c,k:+c.dataset.ci,x:e.clientX,y:e.clientY,id:e.pointerId,fly:null,over:null}});
+$("add").addEventListener("pointerdown",e=>{if(e.button>0||!$("add").classList.contains("drag")||$("add").disabled)return;
+  const t=document.createElement("button");t.className="chip";t.innerHTML=`<i>new</i>${m(calc().total)}`;
+  dg={c:t,k:null,x:e.clientX,y:e.clientY,id:e.pointerId,fly:null,over:null}});
+window.addEventListener("pointermove",e=>{if(!dg||e.pointerId!==dg.id)return;
+  if(!dg.fly){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<6)return;
+    const r=dg.k==null?{width:120,height:32}:dg.c.getBoundingClientRect();dg.fly=dg.c.cloneNode(true);dg.fly.classList.add("fly");dg.fly.style.width=r.width+"px";document.body.appendChild(dg.fly);
+    dg.w=r.width;dg.h=r.height;dg.c.classList.add("lift");buzz(8);
+    if(dg.k!=null){$("add").hidden=false;$("addTo").hidden=true;$("add").classList.add("target");$("add").textContent="Drop here to split evenly"}}
+  e.preventDefault();dg.fly.style.transform=`translate(${e.clientX-dg.w/2}px,${e.clientY-dg.h/2}px) scale(1.06) rotate(-2deg)`;
+  const t=dropAt(e.clientX,e.clientY);if(t!==dg.over){dg.over&&dg.over.classList.remove("over");t&&t.classList.add("over");dg.over=t}},{passive:false});
+const dgEnd=(e,ok)=>{if(!dg||e.pointerId!==dg.id)return;const d=dg;dg=null;d.over&&d.over.classList.remove("over");$("add").classList.remove("target");
+  if(d.k==null){if(!d.fly)return;d.fly.remove();const t=ok&&dropAt(e.clientX,e.clientY);if(!t){draw();return}
+    // a new item dropped straight onto a piece; the click that follows the drag is swallowed
+    addTo=+t.dataset.p;$("add").click();eatClick=true;setTimeout(()=>eatClick=false,400);
+    const el=$("pieces").querySelector(`.piece[data-p="${addTo==null?0:+t.dataset.p}"]`);if(el&&!calm()){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}return}
+  // a plain tap only shows Remove on that item; moving is drag only
+  if(!d.fly){if(ok){chipSel=chipSel===d.k?-1:d.k;buzz(8);draw()}return}
+  const t=ok&&dropAt(e.clientX,e.clientY),to=t?(t.id==="add"?-1:+t.dataset.p):null;addLabel();
+  const moved=to!=null&&moveItem(d.k,to);
+  if(moved||calm()){d.fly.remove();d.c.classList.remove("lift");return}
+  // dropped nowhere: it floats back to where it was
+  const r=d.c.getBoundingClientRect();d.fly.animate([{transform:d.fly.style.transform},{transform:`translate(${r.left}px,${r.top}px)`}],{duration:200,easing:"ease-out"}).onfinish=()=>{d.fly.remove();d.c.classList.remove("lift")}};
+window.addEventListener("pointerup",e=>dgEnd(e,true));
+// Remove on a piece item, with the same undo toast as the list
+// (pointerup, not click: the receipt's touchstart handler cancels clicks on phones)
+$("rcw").addEventListener("pointerdown",e=>{pbDown=e.target.closest(".pbud")});
+$("rcw").addEventListener("pointerup",e=>{const d=pbDown;pbDown=null;if(!d)return;const b=document.elementFromPoint(e.clientX,e.clientY);if(b&&b.closest(".pbud")===d)openBudget(+d.dataset.pb)});
+// the share arrow on a piece is a plain button: a normal tap (click), nothing fancy
+$("pieces").addEventListener("click",e=>{const b=nearShare(e.clientX,e.clientY);if(b)openShare(+b.dataset.ps)});
+// pressed look, same as the big receipt's arrow: darker rounded box while you press and while its share sheet is open
+$("rcw").addEventListener("pointerdown",e=>{const b=nearShare(e.clientX,e.clientY);if(b)b.classList.add("down")},true);
+const unpress=()=>{if(!$("sShare").classList.contains("on"))$("pieces").querySelectorAll(".pshare.down").forEach(b=>b.classList.remove("down"))};
+addEventListener("pointerup",()=>setTimeout(unpress,180));addEventListener("pointercancel",unpress);
+$("rcw").addEventListener("keydown",e=>{const d=e.target.closest&&e.target.closest(".pbud");if(d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openBudget(+d.dataset.pb)}});
+$("rcw").addEventListener("pointerup",e=>{const d=crmDown;crmDown=null;if(!d)return;const b=document.elementFromPoint(e.clientX,e.clientY);if(!b||b.closest(".crm")!==d)return;
+  const i=+d.dataset.crm;chipSel=-1;const it=S.cart.splice(i,1)[0];if(!S.cart.length)resetCmp();buzz(10);save();draw();
+  toast(m(it.t),()=>{S.cart.splice(i,0,it);save();draw()})});
+// tapping anywhere else hides Remove again
+document.addEventListener("pointerdown",e=>{if(chipSel<0||e.target.closest(".chip"))return;chipSel=-1;
+  document.querySelectorAll(".chip.sel").forEach(c=>{c.classList.remove("sel");c.querySelector(".crm")?.remove()})},true);window.addEventListener("pointercancel",e=>dgEnd(e,false));
+let afterPro=null;
+// unit price compare: 2-3 sizes, typed on Tally's own pad, units converted so 12 oz vs 1 lb still works
+const UN={oz:["weight",28.3495],lb:["weight",453.592],g:["weight",1],kg:["weight",1000],"fl oz":["volume",29.5735],ml:["volume",1],L:["volume",1000],qt:["volume",946.353],gal:["volume",3785.41],ct:["count",1]};
+const blank=u=>({p:"",s:"",u:u||"oz"});
+if(!S.cmp||!Array.isArray(S.cmp.items))S.cmp={items:[blank(),blank()]};
+let act={c:0,f:"p"},pickI=null;
+// the card that goes to the trip: the one you tapped, or the cheaper one
+const chosen=r=>pickI!=null&&S.cmp.items[pickI]&&num(S.cmp.items[pickI].p)>0?pickI:r.w?r.w.i:null;
+const per=v=>"$"+(v>=.1?v.toFixed(2):v.toFixed(3));
+const fmtV=(v,f)=>v?(f==="p"?"$":"")+Number(v.split(".")[0]).toLocaleString("en-US")+(v.includes(".")?"."+v.split(".")[1]:""):(f==="p"?"$0":"0");
+function cmpCalc(){
+  const it=S.cmp.items,ok=it.map((x,i)=>({i,p:num(x.p),s:num(x.s),u:x.u})).filter(x=>x.p>0&&x.s>0);
+  const kinds=[...new Set(ok.map(x=>UN[x.u][0]))];
+  if(ok.length<2)return{msg:"Type a price and a size for each one",ok};
+  if(kinds.length>1)return{msg:`Can't compare ${kinds[0]} with ${kinds[1]}. Pick matching units`,ok};
+  // show prices per unit in the first card's unit
+  const du=ok[0].u,df=UN[du][1];ok.forEach(x=>x.pu=x.p/(x.s*UN[x.u][1]/df));
+  const by=ok.slice().sort((a,b)=>a.pu-b.pu),w=by[0],nx=by[1],L="ABC";
+  // tiny amounts (per ml, per g) read better per 100 or per 1000
+  const k=w.pu>=.1?1:w.pu*100>=.1?100:1000,dl=k>1?k+" "+du:du;ok.forEach(x=>x.pk=x.pu*k);
+  if(nx.pu-w.pu<w.pu*.005)return{msg:`<b>Same price</b> per ${dl}`,ok,dl};
+  const save=Math.round((1-w.pu/nx.pu)*100);
+  return{w,ok,dl,msg:`<b>${L[w.i]} is cheaper</b>: ${per(w.pk)} vs ${per(nx.pk)} per ${dl}, you save ${save||"<1"}%`};
+}
+function drawCmp(){
+  const it=S.cmp.items,r=cmpCalc(),ch=chosen(r),L="ABC",opts=u=>Object.keys(UN).map(k=>`<option${k===u?" selected":""}>${k}</option>`).join("");
+  $("cards").style.setProperty("--n",it.length);
+  $("cards").innerHTML=it.map((x,i)=>{const o=r.ok.find(y=>y.i===i),win=r.w&&r.w.i===i;
+    return `<div class="cc${win?" win":""}${ch===i?" pick":""}" data-pick="${i}"><div class="ch"><button class="chp" role="radio" aria-checked="${ch===i}" aria-label="Add ${L[i]} to trip"><b>${L[i]}</b>${win?`<span class="tagw2">Cheaper</span>`:""}</button>${i===2?`<button class="cx" data-x="2" aria-label="Remove size C">${X}</button>`:""}</div>
+      <button class="cf${act.c===i&&act.f==="p"?" on":""}" data-c="${i}" data-f="p"><small>Price</small><span class="${x.p?"":"e"}">${fmtV(x.p,"p")}</span></button>
+      <button class="cf${act.c===i&&act.f==="s"?" on":""}" data-c="${i}" data-f="s"><small>Size</small><span class="${x.s?"":"e"}">${fmtV(x.s,"s")}</span></button>
+      <select data-c="${i}" aria-label="Unit for ${L[i]}">${opts(x.u)}</select>
+      <div class="cu">${o&&o.pk!=null?per(o.pk)+" / "+r.dl:""}</div></div>`}).join("");
+  $("cplus").hidden=it.length>=3;$("cres").innerHTML=r.msg;
+  const w=ch!=null&&it[ch];$("cadd").disabled=!w;$("cadd").textContent=w?`Add ${L[ch]} to trip · ${m(num(w.p))}`:"Add the cheaper one";
+}
+function openCmp(){if(!PRO){afterPro=openCmp;return open($("sPro"))}drawCmp();open($("sCmp"))}
+function ckey(k){const it=S.cmp.items[act.c],f=act.f;let v=it[f];
+  const bad=()=>{const e=$("cards").querySelector(".cf.on");if(e){e.classList.remove("no");void e.offsetWidth;e.classList.add("no")}buzz(30)};
+  if(k==="del"){if(!v)return bad();v=v.slice(0,-1)}
+  else if(k==="."){if(v.includes("."))return bad();v=(v||"0")+"."}
+  else{if(/\.\d\d$/.test(v)||v.replace(".","").length>=7)return bad();if(v==="0")v="";v+=k}
+  it[f]=v;buzz(8);save();drawCmp()}
+let chold;
+$("cpad").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();
+  const k=b.dataset.k||b.textContent.trim();b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),120);ckey(k);
+  if(k==="del"){clearTimeout(chold);chold=setTimeout(()=>{S.cmp.items[act.c][act.f]="";buzz(20);save();drawCmp()},600)}});
+["pointerup","pointerleave","pointercancel"].forEach(t=>$("cpad").addEventListener(t,()=>clearTimeout(chold)));
+$("cards").addEventListener("click",e=>{const x=e.target.closest("[data-x]");
+  if(x){S.cmp.items.splice(2,1);if(act.c>1)act={c:0,f:"p"};if(pickI===2)pickI=null;save();drawCmp();return}
+  const b=e.target.closest(".cf");if(b){act={c:+b.dataset.c,f:b.dataset.f};drawCmp();return}
+  // tapping the card itself (radio, letter or empty space) picks it for the trip
+  const c=e.target.closest("[data-pick]");if(c&&!e.target.closest("select")){pickI=+c.dataset.pick;buzz(8);drawCmp()}});
+$("cards").addEventListener("change",e=>{const sl=e.target.closest("select");if(sl){S.cmp.items[+sl.dataset.c].u=sl.value;save();drawCmp()}});
+$("cplus").onclick=()=>{if(S.cmp.items.length<3){S.cmp.items.push(blank(S.cmp.items[0].u));act={c:2,f:"p"};save();drawCmp()}};
+// a fresh compare: after adding from it, and when the trip is emptied
+function resetCmp(){const u=S.cmp.items[0].u;S.cmp.items=[blank(u),blank(u)];act={c:0,f:"p"};pickI=null;save()}
+$("cclr").onclick=()=>{resetCmp();drawCmp()};
+// the cheaper one lands on the tag and goes to the receipt like any typed price
+$("cadd").onclick=()=>{const ci=chosen(cmpCalc());if(ci==null)return;const w=S.cmp.items[ci];close($("sCmp"));
+  V=String(num(w.p));resetCmp();S.qty=1;$("qtyN").value=1;S.off=0;S.tip=0;draw();setTimeout(()=>$("add").click(),350)};
+document.addEventListener("keydown",e=>{if(!$("sCmp").classList.contains("on")||e.target.matches("select,input"))return;
+  if(/^[0-9.]$/.test(e.key))ckey(e.key);else if(e.key==="Backspace")ckey("del");else if(e.key==="Tab"){e.preventDefault();act=act.f==="p"?{c:act.c,f:"s"}:{c:(act.c+1)%S.cmp.items.length,f:"p"};drawCmp()}});
+function openBudget(p){if(!PRO){afterPro=()=>openBudget(p);return open($("sPro"))}budP=S.parts>1&&p>=0?p:-1;
+  const one=budP>=0;$("sBud").querySelector("h2").textContent=one?"Budget for this receipt":"Trip budget";$("sBud").querySelector(".sheet").setAttribute("aria-label",one?"Receipt budget":"Trip budget");
+  $("budN").value=getB(budP)||"";draw();open($("sBud"))}
+$("budhint").onclick=$("budset").onclick=$("rbud").onclick=()=>openBudget(-1);
+$("rbud").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBudget()}};
+$("budc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=budP,old=getB(p),v=+b.dataset.v;setB(p,v);$("budN").value=v||"";save();draw();
+  if(!v&&old)toast("budget",()=>{setB(p,old);$("budN").value=old;save();draw()})};
+$("budN").oninput=()=>{setB(budP,Math.round(num($("budN").value)*100)/100);save();draw()};
+$("unlock").onclick=()=>{PRO=true;try{localStorage.setItem(PKEY,"1")}catch(e){}buzz(20);close($("sPro"));draw();const f=afterPro;afterPro=null;if(f)setTimeout(f,260)};
+
+// share: the receipt (or one piece of it) drawn as a picture, then shared, copied or saved
+function receiptData(p){const n=S.parts,piece=p>=0&&n>1,rows=[];let c=0,tax=0,disc=0,tip=0;
+  if(!piece){S.cart.forEach((it,k)=>{const b=parts(it);rows.push({n:k+1,l:(it.q>1?it.q+" × ":"")+m(it.p),a:m(it.t),s:[b.disc>.004?`− ${m(b.disc)} sale`:"",`+ ${m(b.tax)} tax`,b.tip>.004?`+ ${m(b.tip)} tip`:""].filter(Boolean).join("   ")});c+=Math.round(it.t*100);tax+=b.tax;disc+=b.disc;tip+=b.tip});c/=100}
+  else{// same math as the pieces on screen: your own items, plus an even share of the rest, to the cent
+    let own=0,sh=0;S.cart.forEach((it,k)=>{const b=parts(it),mine=it.o===p,shared=!(it.o!=null&&it.o<n);if(!mine&&!shared)return;const cc=Math.round(it.t*100);
+      if(mine){own+=cc;tax+=b.tax;disc+=b.disc;tip+=b.tip;rows.push({n:k+1,l:(it.q>1?it.q+" × ":"")+m(it.p),a:m(it.t),s:`+ ${m(b.tax)} tax`})}
+      else{sh+=cc;tax+=b.tax/n;disc+=b.disc/n;tip+=b.tip/n;rows.push({n:k+1,l:"÷"+n,a:m(it.t/n),s:"of "+m(it.t)})}});
+    const base=Math.floor(sh/n),rem=sh-base*n;c=(own+base+(p<rem?1:0))/100}
+  return{rows,total:c,tax,disc,tip,tags:c-tax-tip+disc,piece,n}}
+const fmtDay=d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+"   "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+async function receiptPng(d){
+  try{await Promise.all([document.fonts.load('500 30px "JetBrains Mono"'),document.fonts.load('400 22px "JetBrains Mono"'),document.fonts.load('500 24px Figtree')])}catch(e){}
+  const W=1080,RW=756,PX=56,M='"JetBrains Mono",ui-monospace,monospace',rowH=r=>r.s?82:52;
+  const head=250,body=d.rows.reduce((a,r)=>a+rowH(r),0)||52,foot=40+[1,d.disc>.004,1,d.tip>.004].filter(Boolean).length*42+70+60;
+  const RH=head+body+foot,H=Math.max(1350,RH+300),x0=(W-RW)/2,y0=Math.round((H-RH)/2);
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  g.fillStyle="#3c3772";g.fillRect(0,0,W,H);
+  // the paper: torn teeth top and bottom, a soft shadow under it
+  const T=14,paper=()=>{g.beginPath();g.moveTo(x0,y0+T);for(let x=x0;x<x0+RW;x+=2*T){g.lineTo(x+T,y0);g.lineTo(Math.min(x+2*T,x0+RW),y0+T)}
+    g.lineTo(x0+RW,y0+RH-T);for(let x=x0+RW;x>x0;x-=2*T){g.lineTo(x-T,y0+RH);g.lineTo(Math.max(x-2*T,x0),y0+RH-T)}g.closePath()};
+  g.save();g.shadowColor="rgba(0,0,0,.35)";g.shadowBlur=48;g.shadowOffsetY=18;g.fillStyle="#fdfbf5";paper();g.fill();g.restore();
+  // the tally script, same stroke as the logo
+  // every stroke of the logo: the word and the cross on the t
+  const lps=document.querySelectorAll(".tagw>svg[aria-label=Tally] path");
+  if(lps.length){// center the whole mark: measure the strokes, then put their middle on the middle of the picture
+    let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;lps.forEach(lp=>{try{const bb=lp.getBBox();x1=Math.min(x1,bb.x);y1=Math.min(y1,bb.y);x2=Math.max(x2,bb.x+bb.width);y2=Math.max(y2,bb.y+bb.height)}catch(e){}});
+    if(x2<x1){x1=30;x2=200;y1=8;y2=92}const K=1.7;
+    g.save();g.translate(W/2-(x1+x2)/2*K,y0+34-y1*K);g.scale(K,K);g.strokeStyle="#3c3772";g.lineWidth=2.2;g.lineCap="round";g.lineJoin="round";lps.forEach(lp=>g.stroke(new Path2D(lp.getAttribute("d"))));g.restore()}
+  g.textBaseline="alphabetic";g.fillStyle="#6f6b62";g.font=`400 22px ${M}`;g.textAlign="center";
+  g.fillText((d.piece?`Your part, split ${d.n} ways   `:"")+fmtDay(new Date()),W/2,y0+head-40);
+  const L=x0+PX,Rr=x0+RW-PX,dash=y=>{g.save();g.strokeStyle="#cfc9b8";g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.moveTo(L,y);g.lineTo(Rr,y);g.stroke();g.restore()};
+  const line=(y,l,a,f,col,acol,x=L)=>{g.font=f;g.textAlign="left";g.fillStyle=col;g.fillText(l,x,y);g.textAlign="right";g.fillStyle=acol||col;g.fillText(a,Rr,y);
+    const lw=g.measureText(a).width;g.font=f;g.textAlign="left";const sw=g.measureText(l).width;
+    g.save();g.strokeStyle="#bdb6a4";g.lineWidth=2;g.setLineDash([2,7]);g.beginPath();g.moveTo(x+sw+14,y-7);g.lineTo(Rr-lw-14,y-7);g.stroke();g.restore()};
+  dash(y0+head-8);let y=y0+head+40;
+  if(!d.rows.length){g.font=`400 24px ${M}`;g.fillStyle="#6f6b62";g.textAlign="left";g.fillText("No items yet",L,y);y+=52}
+  d.rows.forEach(r=>{g.font=`400 22px ${M}`;g.fillStyle="#6f6b62";g.textAlign="left";g.fillText(String(r.n),L,y);
+    const nw=40;line(y,r.l,r.a,`500 28px ${M}`,"#2a2a2e",null,L+nw);
+    if(r.s){g.font=`400 21px ${M}`;g.fillStyle="#6f6b62";g.textAlign="left";g.fillText(r.s,L+nw,y+32)}y+=rowH(r)});
+  dash(y-14);y+=34;
+  const tl=(l,a,c)=>{line(y,l,a,`400 25px ${M}`,c||"#2a2a2e");y+=42};
+  tl("Tag prices",m(d.tags));if(d.disc>.004)tl("Sales","− "+m(d.disc),"#1f7a3f");tl("Tax",m(d.tax));if(d.tip>.004)tl("Tip",m(d.tip));
+  y+=18;line(y,"Total",m(d.total),`600 36px ${M}`,"#2a2a2e","#3c3772");
+  g.font=`500 22px Figtree,sans-serif`;g.textAlign="center";g.fillStyle="rgba(255,255,255,.6)";g.fillText("Added up with Tally",W/2,Math.min(H-40,y0+RH+70));
+  return new Promise(ok=>cv.toBlob(ok,"image/png"))}
+function receiptText(d){return [(d.piece?`My part, split ${d.n} ways`:"Receipt")+" ("+fmtDay(new Date()).replace(/\s{3}/," ")+")",
+  ...d.rows.map(r=>`${r.n}. ${r.l}  ${r.a}`),"",`Tag prices ${m(d.tags)}`,...(d.disc>.004?[`Sales −${m(d.disc)}`]:[]),`Tax ${m(d.tax)}`,...(d.tip>.004?[`Tip ${m(d.tip)}`]:[]),`Total ${m(d.total)}`].join("\n")}
+let shBlob=null,shText="",shUrl="";
+async function openShare(p){if(!PRO){afterPro=()=>openShare(p);return open($("sPro"))}
+  const d=receiptData(p);$("shT").textContent=d.piece?"Share this part":"Share receipt";$("shNote").textContent="";
+  // the sheet opens right away; the picture fills in a moment later
+  shBlob=null;$("shImg").removeAttribute("src");open($("sShare"));buzz(8);
+  shText=receiptText(d);const b=await receiptPng(d);shBlob=b;if(shUrl)URL.revokeObjectURL(shUrl);shUrl=URL.createObjectURL(b);$("shImg").src=shUrl}
+$("shareB").onclick=()=>openShare(-1);
+const shSay=t=>{$("shNote").textContent=t};
+// inside the Claude app the phone's share list and downloads are blocked, so holding the picture is the way out
+const HOLD="Press and hold the picture to share or save it";
+async function copyPic(){try{await navigator.clipboard.write([new ClipboardItem({"image/png":shBlob})]);buzz(10);shSay("Picture copied, paste it in any chat");return true}catch(e){return false}}
+$("sShare").querySelector(".shrow").onclick=async e=>{const b=e.target.closest("button");if(!b||!shBlob)return;const k=b.dataset.sh;
+  if(k==="apps"){const f=new File([shBlob],"tally-receipt.png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return shSay("")}}catch(err){if(err&&err.name==="AbortError")return}
+    if(!(await copyPic()))shSay(HOLD);return}
+  if(k==="img"){if(!(await copyPic()))shSay(HOLD);return}
+  if(k==="txt"){try{await navigator.clipboard.writeText(shText);buzz(10);shSay("Text copied")}catch(err){shSay("Couldn't copy here")}return}
+  if(k==="save"){if(window.top!==window){// inside Claude: the platform saves it (asks first)
+      let dl=null;try{dl=window.claude&&await window.claude.use("downloads")}catch(err){}
+      if(!dl)return shSay(HOLD);
+      try{await dl.save({filename:"tally-receipt.png",data:shBlob});buzz(10);shSay("Saved")}catch(err){shSay(err&&err.code==="declined"?"":err&&err.code==="host_unavailable"?HOLD:"Couldn't save here, "+HOLD.toLowerCase())}return}
+    const a=document.createElement("a");a.href=shUrl;a.download="tally-receipt.png";document.body.appendChild(a);a.click();a.remove();shSay("Saved")}};
+
+// camera price scan: photo -> text read on the phone (Tesseract) -> the biggest prices on the tag as choices
+const TJS="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/";let ocr=null,ocrLog=null;
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+function getOcr(){
+  if(!ocr){ocr=(async()=>{if(!window.Tesseract)await loadJs(TJS+"tesseract.min.js");
+    // the English reading data ships with the app (ocr/eng.js); the worker gets it instead of downloading it
+    const boot=`importScripts(${JSON.stringify(new URL("ocr-eng.js",location.href).href)});
+const bin=Uint8Array.from(atob(self.TALLY_ENG),c=>c.charCodeAt(0));self.TALLY_ENG=null;
+const f0=self.fetch.bind(self);self.fetch=(u,o)=>String(u).includes("eng.traineddata")?Promise.resolve(new Response(bin)):f0(u,o);
+importScripts(${JSON.stringify(TJS+"worker.min.js")});`;
+    const w=await Tesseract.createWorker("eng",1,{workerPath:URL.createObjectURL(new Blob([boot],{type:"text/javascript"})),workerBlobURL:false,
+      corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",langPath:"https://tally.invalid/ocr",gzip:false,cacheMethod:"none",logger:m=>ocrLog&&ocrLog(m)});
+    await w.setParameters({tessedit_char_whitelist:"0123456789.,$/¢ozlbcteaOZLBCTEA",tessedit_pageseg_mode:"11"});return w})();
+    ocr.catch(()=>{ocr=null})}
+  return ocr}
+// shelf prices are the biggest numbers on a tag; cents printed small and high ("3 99") get joined
+// unit prices ("$0.25 / oz", "12.5¢/ct") are small and carry a unit: they are never the shelf price
+const UNIT=/[\/¢]|\b(oz|lb|ct|ea)\b/i;
+function prices(words){
+  const all=words.map(w=>({raw:w.text,b:w.bbox,h:w.bbox.y1-w.bbox.y0}));
+  const unitAt=w=>UNIT.test(w.raw)||all.some(o=>o!==w&&UNIT.test(o.raw)&&!/\d/.test(o.raw)&&o.b.x0>=w.b.x1-w.h*.2&&o.b.x0-w.b.x1<w.h*2&&Math.abs((o.b.y0+o.b.y1)/2-(w.b.y0+w.b.y1)/2)<w.h*.6);
+  const ws=all.filter(w=>!unitAt(w)).map(w=>({t:w.raw.replace(",",".").replace(/[^0-9.]/g,""),b:w.b,h:w.h})).filter(w=>/\d/.test(w.t));
+  const out=[],add=(v,s)=>{v=Math.round(v*100)/100;if(v>0&&v<10000&&!out.some(o=>o.v===v))out.push({v,s})};
+  const used=new Set();
+  for(const w of ws){if(used.has(w))continue;
+    if(/^\d{1,4}\.\d{2}$/.test(w.t))add(+w.t,w.h*1.2);
+    else if(/^\d{1,4}$/.test(w.t)){
+      const c=ws.find(o=>o!==w&&/^\d{2}$/.test(o.t)&&o.b.x0>=w.b.x1-w.h*.2&&o.b.x0-w.b.x1<w.h*.8&&o.h<w.h*.8&&Math.abs(o.b.y0-w.b.y0)<w.h*.35);
+      if(c){used.add(c);out.splice(0,out.length,...out.filter(o=>o.v!==+c.t));add(+(w.t+"."+c.t),w.h*1.1)}
+      else if(w.t.length>=3)add(+w.t/100,w.h*.6);
+      else add(+w.t,w.h*.5)}}
+  return out.sort((a,b)=>b.s-a.s).slice(0,4)}
+const scanSt=t=>{$("scanSt").textContent=t};
+// live camera where the browser allows it (installed app); photo picker where it doesn't (artifact viewer)
+let noLive=false,stream=null,live=false,busyO=null,lastV=null,hits=0;
+const scanMode=md=>{$("camBox").hidden=md!=="live";$("shot").hidden=md!=="photo";$("scanAgain").hidden=md==="live"||md==="start";
+  $("scanC").innerHTML="";$("aim").classList.remove("got");$("camF").hidden=true;$("shut").hidden=false};
+const showFound=found=>{$("scanP").hidden=true;
+  if(!found.length){scanSt("No price found. Get closer so the price fills the box");return}
+  // one price clearly biggest on the tag: that's the shelf price, use it straight away
+  if(found.length===1||found[0].s>=found[1].s*1.6){const v=found[0].v;scanSt("Got it: "+m(v));buzz([15,40,15]);$("scanC").innerHTML="";$("scanAgain").hidden=true;
+    // a short beat so you see the green corners and "Got it", then straight back to the tag
+    setTimeout(()=>{if(!$("sScan").classList.contains("on"))return;V=v.toFixed(2);close($("sScan"));draw()},350);return}
+  scanSt(found.length>1?"Tap the shelf price":"Tap to use it");buzz([15,40,15]);
+  $("scanC").innerHTML=found.map(p=>`<button data-v="${p.v.toFixed(2)}">${m(p.v)}</button>`).join("")};
+const prog=()=>{ocrLog=x=>{if(/load|init/.test(x.status)){$("scanP").hidden=false;$("scanBar").style.transform=`scaleX(${x.progress||0})`}}};
+function stopLive(){live=false;clearTimeout(demoT);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+// the part of the video inside the white box (or the whole visible picture), as a canvas for the reader
+function grab(onlyAim){const v=$("camV"),vw=v.videoWidth,vh=v.videoHeight,bw=v.clientWidth,bh=v.clientHeight,k=Math.max(bw/vw,bh/vh);
+  let w=bw/k,h=bh/k,x=(vw-w)/2,y=(vh-h)/2;if(onlyAim){const a=$("aim").getBoundingClientRect(),b=v.getBoundingClientRect();x+=(a.left-b.left)/k;y+=(a.top-b.top)/k;w=a.width/k;h=a.height/k}const sc=Math.min(1,1200/w),cv=document.createElement("canvas");
+  cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);const g=cv.getContext("2d");g.filter="grayscale(1) contrast(1.4)";g.drawImage(v,x,y,w,h,0,0,cv.width,cv.height);return cv}
+function freeze(){const v=$("camV"),f=$("camF");f.width=v.videoWidth;f.height=v.videoHeight;f.getContext("2d").drawImage(v,0,0);f.hidden=false;$("shut").hidden=true;stopLive()}
+async function startLive(){scanMode("live");$("demo").hidden=true;$("camV").hidden=false;$("camBox").classList.remove("frozen");$("scanAgain").textContent="Scan again";if(!$("sScan").classList.contains("on"))open($("sScan"));scanSt("Starting camera");
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  const v=$("camV");v.srcObject=stream;await v.play();live=true;lastV=null;hits=0;
+  scanSt(ocr?"":"Getting the scanner ready, first time only");prog();
+  const w=await getOcr();if(live)scanSt("");$("scanP").hidden=true;
+  // read the box about 3 times a second; the same price twice in a row = captured
+  const tick=async()=>{if(!live)return;
+    if(!busyO&&$("camV").readyState>=2){busyO=w.recognize(grab(true)).then(r=>r.data.words||[]).catch(()=>[]);const words=await busyO;busyO=null;
+      if(!live)return;const f=prices(words);
+      if(f.length){if(lastV===f[0].v)hits++;else{lastV=f[0].v;hits=1;$("aim").classList.add("got")}
+        if(hits>=2){freeze();$("scanAgain").hidden=false;return showFound(f)}}else{hits=0;lastV=null;$("aim").classList.remove("got")}}
+    setTimeout(tick,120)};
+  tick()}
+async function photoScan(f){scanMode("photo");if(!$("sScan").classList.contains("on"))open($("sScan"));
+  const img=$("scanImg");if(img.src)URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(f);$("scanBar").style.transform="scaleX(0)";
+  scanSt(ocr?"Reading the price":"Getting the scanner ready, first time only");prog();
+  const bmp=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),cv=document.createElement("canvas");
+  cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);const g=cv.getContext("2d");g.filter="grayscale(1) contrast(1.4)";g.drawImage(bmp,0,0,cv.width,cv.height);
+  const w=await getOcr();scanSt("Reading the price");const {data}=await w.recognize(cv);showFound(prices(data.words||[]))}
+const fail=err=>{console.error(err);$("scanP").hidden=true;scanSt("The scanner couldn't start. Check your connection and try again")};
+const pick=()=>{$("cam").value="";$("cam").click()};
+function scan(){if(!PRO){afterPro=null;return open($("sPro"))}
+  if(!noLive&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)startLive().catch(err=>{stopLive();
+    // camera blocked or missing: fall back to taking or choosing a photo
+    if(err&&/NotAllowed|NotFound|NotReadable|Security|Overconstrained/.test(err.name)){noLive=true;demoScan()}
+    else fail(err)});
+  else{noLive=true;demoScan()}}
+// no camera (the artifact viewer): the same screen with a practice tag, so the box, the shutter and the results can be tried
+let demoT=null;
+function demoScan(){scanMode("live");$("camBox").classList.remove("frozen");$("demo").hidden=false;$("camV").hidden=true;$("scanP").hidden=true;$("scanAgain").textContent="Scan again";
+  if(!$("sScan").classList.contains("on"))open($("sScan"));scanSt("");live="demo";
+  clearTimeout(demoT);demoT=setTimeout(()=>{if(live!=="demo")return;$("aim").classList.add("got");buzz(8);demoT=setTimeout(demoGot,700)},1800)}
+function demoGot(){if(live!=="demo")return;live=false;clearTimeout(demoT);$("aim").classList.add("got");$("camBox").classList.add("frozen");$("shut").hidden=true;$("scanAgain").hidden=false;
+  showFound(prices([{text:"$",bbox:{x0:24,x1:34,y0:30,y1:44}},{text:"3",bbox:{x0:36,x1:62,y0:26,y1:72}},{text:"99",bbox:{x0:64,x1:90,y0:28,y1:48}},{text:"$0.25",bbox:{x0:24,x1:60,y0:92,y1:102}},{text:"/",bbox:{x0:62,x1:65,y0:92,y1:102}},{text:"oz",bbox:{x0:67,x1:80,y0:92,y1:102}}]))}
+$("camB").onclick=e=>{e.stopPropagation();scan()};
+$("scanAgain").onclick=()=>{if(noLive)demoScan();else startLive().catch(fail)};
+// shutter: read the whole picture right now
+$("shut").onclick=async()=>{if(live==="demo"){buzz(10);return demoGot()}if(!live||!$("camV").videoWidth)return;const cv=grab(false);freeze();$("scanAgain").hidden=false;scanSt("Reading the price");buzz(10);
+  try{if(busyO)await busyO;const w=await getOcr(),{data}=await w.recognize(cv);showFound(prices(data.words||[]))}catch(e){fail(e)}};
+$("cam").onchange=()=>{const f=$("cam").files[0];if(f){$("scanAgain").textContent="Take another photo";photoScan(f).catch(fail)}};
+$("scanC").onclick=e=>{const b=e.target.closest("button");if(!b)return;V=b.dataset.v;buzz(10);close($("sScan"));draw()};
+$("tlock").onclick=()=>{PRO=false;try{localStorage.removeItem(PKEY)}catch(e){}close($("sBud"));draw()};
 // the price lifts off the tag and lands exactly on its line in the receipt
 function fly(txt,from,fs){
-  const li=$("list").querySelector("li"),b=li&&li.querySelector(".l b");if(!b)return;
+  const all=$("list").querySelectorAll("li"),li=all[all.length-1],b=li&&li.querySelector(".l b");if(!b)return;
   li.classList.remove("new");li.classList.add("wait");
   const to=b.getBoundingClientRect(),cs=getComputedStyle(b),s0=fs/parseFloat(cs.fontSize),D=560;
   // the tag's big number fades out where it was
@@ -419,7 +1102,7 @@ function fly(txt,from,fs){
 $("list").onclick=e=>{
   const rm=e.target.closest("[data-rm]");
   if(rm){if(busy)return;busy=true;const i=+rm.dataset.rm,li=rm.closest("li");openI=-1;
-    const done=()=>{const it=S.cart.splice(i,1)[0];busy=false;save();draw();
+    const done=()=>{const it=S.cart.splice(i,1)[0];busy=false;if(!S.cart.length)resetCmp();save();draw();
       toast(m(it.t),()=>{S.cart.splice(i,0,it);growId=S.cart.length>1?it.id:null;save();draw()})};
     if(matchMedia("(prefers-reduced-motion: reduce)").matches)return done();
     // the only item: no strike-off, the whole receipt just rolls up like the trash button
@@ -433,7 +1116,7 @@ $("list").onclick=e=>{
 // tapping anywhere else closes an open Remove
 document.addEventListener("pointerdown",e=>{if(openI>=0&&!e.target.closest("#list li.open")){openI=-1;document.querySelectorAll("#list li.open").forEach(li=>li.classList.remove("open"))}},true);
 $("clr").onclick=()=>{if(busy||!S.cart.length)return;const old=S.cart.slice();openI=-1;
-  const go=()=>{S.cart=[];busy=false;save();draw();toast("whole trip",()=>{S.cart=old;save();draw()})};
+  const go=()=>{S.cart=[];busy=false;resetCmp();save();draw();toast("whole trip",()=>{S.cart=old;save();draw()})};
   if(calm())return go();
   busy=true;rollTo(false);setTimeout(go,610)};
 draw();
